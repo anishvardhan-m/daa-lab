@@ -1,0 +1,6333 @@
+/* ============================== SET 1 ============================== */
+
+/* ----- Question 1  [Quick Sort · lab program Int-1 · 2b] -----
+   Sort a given set of elements using the Quicksort method and determine the
+   time required to sort the elements. Repeat the experiment for different
+   values of n, the number of elements in the list to be sorted. The
+   elements can be read from a file or can be generated using the random
+   number generator or can be read from the user.
+   Given: Input 1: 1, 9, 20, 39, 45, 63, 90 (sort in decreasing order) ·
+   Input 2: 34, 89, 12, 56, 7, 43, 99, 67, 87
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+int desc = 0;   /* 0 = increasing, 1 = decreasing */
+
+int inorder(int x, int y)   /* can x stay on the left of y? */
+{
+    if(desc)
+        return x >= y;
+    return x <= y;
+}
+
+void Exch(int *p, int *q)
+{
+    int temp = *p;
+    *p = *q;
+    *q = temp;
+}
+
+int partition(int a[], int low, int high)
+{
+    int key = low;
+    int i = low + 1;
+    int j = high;
+    while(i <= j)
+    {
+        while(i <= high && inorder(a[i], a[key]))
+            i = i + 1;
+        while(!inorder(a[j], a[key]))
+            j = j - 1;
+        if(i < j)
+            Exch(&a[i], &a[j]);
+    }
+    Exch(&a[j], &a[key]);
+    return j;
+}
+
+void QuickSort(int a[], int low, int high)
+{
+    int j;
+    if(low >= high)
+        return;
+    j = partition(a, low, high);
+    QuickSort(a, low, j - 1);
+    QuickSort(a, j + 1, high);
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf(" Order 1. Increasing  2. Decreasing: ");
+    scanf("%d", &ch);
+    desc = (ch == 2);
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        QuickSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · Input 1 (decreasing order) (type this) ---
+7
+2
+1 9 20 39 45 63 90
+2
+*/
+
+/* --- Output · Input 1 (decreasing order) ---
+ Enter How many Numbers: 7
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 2
+ Enter 7 numbers: 1 9 20 39 45 63 90
+ Order 1. Increasing  2. Decreasing: 2
+
+ The Numbers are:
+ 1 9 20 39 45 63 90
+ Sorted Numbers are:
+ 90 63 45 39 20 9 1
+ The time taken is 1.013000e-07 sec
+*/
+
+/* --- Input · Input 2 (type this) ---
+9
+2
+34 89 12 56 7 43 99 67 87
+1
+*/
+
+/* --- Output · Input 2 ---
+ Enter How many Numbers: 9
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 2
+ Enter 9 numbers: 34 89 12 56 7 43 99 67 87
+ Order 1. Increasing  2. Decreasing: 1
+
+ The Numbers are:
+ 34 89 12 56 7 43 99 67 87
+ Sorted Numbers are:
+ 7 12 34 43 56 67 87 89 99
+ The time taken is 1.190000e-07 sec
+*/
+
+/* Answer:
+   Input 1 → 90 63 45 39 20 9 1. Input 2 → 7 12 34 43 56 67 87 89 99.
+*/
+
+/* ----- Question 2  [Knapsack · Greedy · lab program Int-1 · 3b] -----
+   Implement Knapsack problem using Greedy Method.
+   Given: n = 7, m = 15, (p1–p7) = {10, 5, 15, 7, 6, 18, 3}, (w1–w7) = {2,
+   3, 5, 7, 1, 4, 1}
+*/
+
+#include <stdio.h>
+
+int main()
+{
+    float w[20], p[20], ratio[20], x[20], cap, u, tp = 0;
+    int n, i, j, t, id[20];
+    printf("\nEnter the no. of objects:- ");
+    scanf("%d", &n);
+    printf("Enter the weights of %d objects:- ", n);
+    for(i = 0; i < n; i++)
+        scanf("%f", &w[i]);
+    printf("Enter the profits of %d objects:- ", n);
+    for(i = 0; i < n; i++)
+        scanf("%f", &p[i]);
+    printf("Enter the capacity of knapsack:- ");
+    scanf("%f", &cap);
+    for(i = 0; i < n; i++)
+    {
+        ratio[i] = p[i] / w[i];
+        x[i] = 0;
+        id[i] = i;
+    }
+    /* sort item numbers by profit/weight, highest first */
+    for(i = 0; i < n - 1; i++)
+        for(j = 0; j < n - i - 1; j++)
+            if(ratio[id[j]] < ratio[id[j + 1]])
+            {
+                t = id[j];
+                id[j] = id[j + 1];
+                id[j + 1] = t;
+            }
+    u = cap;
+    for(i = 0; i < n; i++)
+    {
+        j = id[i];
+        if(w[j] > u)
+        {
+            x[j] = u / w[j];
+            tp = tp + x[j] * p[j];
+            break;
+        }
+        x[j] = 1.0;
+        tp = tp + p[j];
+        u = u - w[j];
+    }
+    printf("\nItem\tWeight\tProfit\tP/W\tFraction\n");
+    for(i = 0; i < n; i++)
+        printf("%d\t%.0f\t%.0f\t%.2f\t%.2f\n", i + 1, w[i], p[i], ratio[i], x[i]);
+    printf("\nMaximum profit is:- %.2f\n", tp);
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+2 3 5 7 1 4 1
+10 5 15 7 6 18 3
+15
+*/
+
+/* --- Output ---
+Enter the no. of objects:- 7
+Enter the weights of 7 objects:- 2 3 5 7 1 4 1
+Enter the profits of 7 objects:- 10 5 15 7 6 18 3
+Enter the capacity of knapsack:- 15
+
+Item    Weight  Profit  P/W     Fraction
+1       2       10      5.00    1.00
+2       3       5       1.67    0.67
+3       5       15      3.00    1.00
+4       7       7       1.00    0.00
+5       1       6       6.00    1.00
+6       4       18      4.50    1.00
+7       1       3       3.00    1.00
+
+Maximum profit is:- 55.33
+*/
+
+/* Answer:
+   Maximum profit 55.33: items 1, 3, 5, 6 and 7 fully, 2/3 of item 2, item 4
+   left out.
+*/
+
+
+/* ============================== SET 2 ============================== */
+
+/* ----- Question 1  [Merge Sort · lab program Int-1 · 2a] -----
+   Implement Merge Sort algorithm to sort a given set of elements and
+   determine the time required to sort the elements. Repeat the experiment
+   for different values of n, the number of elements in the list to be
+   sorted. The elements can be read from a file or can be generated using
+   the random number generator or can be read from the user.
+   Note: Run it again with other values of n (up to 99) and compare the
+   times. Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Merge(int a[], int low, int mid, int high)
+{
+    int i, j, k, temp[high - low + 1];
+    i = low;
+    k = 0;
+    j = mid + 1;
+    while(i <= mid && j <= high)
+    {
+        if(a[i] < a[j])
+        {
+            temp[k] = a[i];
+            k++;
+            i++;
+        }
+        else
+        {
+            temp[k] = a[j];
+            k++;
+            j++;
+        }
+    }
+    while(i <= mid)
+    {
+        temp[k] = a[i];
+        k++;
+        i++;
+    }
+    while(j <= high)
+    {
+        temp[k] = a[j];
+        k++;
+        j++;
+    }
+    for(i = low; i <= high; i++)
+        a[i] = temp[i - low];
+}
+
+void MergeSort(int a[], int low, int high)
+{
+    int mid;
+    if(low < high)
+    {
+        mid = (low + high) / 2;
+        MergeSort(a, low, mid);
+        MergeSort(a, mid + 1, high);
+        Merge(a, low, mid, high);
+    }
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        MergeSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 10, random 1–100 (type this) ---
+10
+1
+1 100
+*/
+
+/* --- Output · n = 10, random 1–100 · sample run ---
+ Enter How many Numbers: 10
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 53 35 45 15 80 2 73 16 63 49
+ Sorted Numbers are:
+ 2 15 16 35 45 49 53 63 73 80
+ The time taken is 3.005000e-07 sec
+*/
+
+/* --- Input · n = 30, random 1–100 (type this) ---
+30
+1
+1 100
+*/
+
+/* --- Output · n = 30, random 1–100 · sample run ---
+ Enter How many Numbers: 30
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 53 35 45 15 80 2 73 16 63 49 27 67 91 44 94 69 34 27 1 48 55 30 86 82 12 36 33 6 7 90
+ Sorted Numbers are:
+ 1 2 6 7 12 15 16 27 27 30 33 34 35 36 44 45 48 49 53 55 63 67 69 73 80 82 86 90 91 94
+ The time taken is 1.082200e-06 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [0/1 Knapsack · DP · lab program Int-1 · 3c] -----
+   Implement Knapsack problem using Dynamic Programming Method.
+   Given: n = 5, m = 6, (p1–p5) = {25, 20, 15, 40, 50}, (w1–w5) = {3, 2, 1,
+   4, 5}
+*/
+
+#include <stdio.h>
+int w[10], p[10], v[10][100], n, i, j, cap, x[10] = {0};
+
+int max(int i, int j)
+{
+    return ((i > j) ? i : j);
+}
+
+int knap(int i, int j)
+{
+    int value;
+    if(v[i][j] < 0)
+    {
+        if(j < w[i])
+            value = knap(i - 1, j);
+        else
+            value = max(knap(i - 1, j), p[i] + knap(i - 1, j - w[i]));
+        v[i][j] = value;
+    }
+    return(v[i][j]);
+}
+
+int main()
+{
+    int profit;
+    printf("\nEnter the number of items: ");
+    scanf("%d", &n);
+    printf("Enter the profit and weight of each item\n");
+    for(i = 1; i <= n; i++)
+    {
+        printf("Item %d (profit weight): ", i);
+        scanf("%d%d", &p[i], &w[i]);
+    }
+    printf("Enter the capacity: ");
+    scanf("%d", &cap);
+    for(i = 0; i <= n; i++)
+        for(j = 0; j <= cap; j++)
+        {
+            if((i == 0) || (j == 0))
+                v[i][j] = 0;
+            else
+                v[i][j] = -1;
+        }
+    profit = knap(n, cap);
+    i = n;
+    j = cap;
+    while(j != 0 && i != 0)
+    {
+        if(v[i][j] != v[i - 1][j])
+        {
+            x[i] = 1;
+            j = j - w[i];
+        }
+        i--;
+    }
+    printf("\nItems included are\nItem\tWeight\tProfit\n");
+    for(i = 1; i <= n; i++)
+        if(x[i])
+            printf("%d\t%d\t%d\n", i, w[i], p[i]);
+    printf("Total profit = %d\n", profit);
+    return 0;
+}
+
+/* --- Input (type this) ---
+5
+25 3
+20 2
+15 1
+40 4
+50 5
+6
+*/
+
+/* --- Output ---
+Enter the number of items: 5
+Enter the profit and weight of each item
+Item 1 (profit weight): 25 3
+Item 2 (profit weight): 20 2
+Item 3 (profit weight): 15 1
+Item 4 (profit weight): 40 4
+Item 5 (profit weight): 50 5
+Enter the capacity: 6
+
+Items included are
+Item    Weight  Profit
+3       1       15
+5       5       50
+Total profit = 65
+*/
+
+/* Answer:
+   Total profit 65: items 3 and 5 (weight 1 + 5 = 6).
+*/
+
+
+/* ============================== SET 3 ============================== */
+
+/* ----- Question 1  [N-Queens · lab program Int-2 · 4] -----
+   Implement N Queen's problem using Back Tracking.
+   Given: n = 4
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+int x[20], count = 0;
+
+int place(int k, int i)
+{
+    int j;
+    for(j = 1; j < k; j++)
+        if(x[j] == i || abs(x[j] - i) == abs(j - k))
+            return 0;
+    return 1;
+}
+
+void print_sol(int n)
+{
+    int i, j;
+    printf("\nSolution %d:\n", ++count);
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            printf(x[i] == j ? "Q " : "* ");
+        printf("\n");
+    }
+}
+
+void queen(int k, int n)
+{
+    int i;
+    for(i = 1; i <= n; i++)
+        if(place(k, i))
+        {
+            x[k] = i;
+            if(k == n)
+                print_sol(n);
+            else
+                queen(k + 1, n);
+        }
+}
+
+int main()
+{
+    int n;
+    printf("Enter number of queens: ");
+    scanf("%d", &n);
+    queen(1, n);
+    printf("\nTotal solutions = %d\n", count);
+    return 0;
+}
+
+/* --- Input (type this) ---
+4
+*/
+
+/* --- Output ---
+Enter number of queens: 4
+
+Solution 1:
+* Q * *
+* * * Q
+Q * * *
+* * Q *
+
+Solution 2:
+* * Q *
+Q * * *
+* * * Q
+* Q * *
+
+Total solutions = 2
+*/
+
+/* Answer:
+   2 solutions. Solution 1 puts the queens in columns 2 4 1 3 (row 1 to row
+   4).
+*/
+
+/* ----- Question 2  [TSP · Brute Force · lab program Int-2 · 3] -----
+   Implement Travelling Salesman Problem for the following graph using Brute
+   Force Approach.
+   Edges read from the figure: 0–1 (20), 0–2 (10), 0–3 (12), 1–2 (15), 1–3
+   (11), 2–3 (17) · Typed as 0 = 1, 1 = 2, 2 = 3, 3 = 4
+*/
+
+#include <stdio.h>
+#define MAX 10
+#define INF 99999
+int cost[MAX][MAX], visited[MAX], path[MAX], best_path[MAX];
+int n, best = INF;
+
+void tsp(int pos, int count, int total)
+{
+    int city, i;
+    if(count == n)
+    {
+        total = total + cost[pos][0];
+        if(total < best)
+        {
+            best = total;
+            for(i = 0; i < n; i++)
+                best_path[i] = path[i];
+        }
+        return;
+    }
+    for(city = 1; city < n; city++)
+        if(!visited[city])
+        {
+            visited[city] = 1;
+            path[count] = city;
+            tsp(city, count + 1, total + cost[pos][city]);
+            visited[city] = 0;
+        }
+}
+
+int main()
+{
+    int i, j;
+    printf("Enter number of cities: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 0; i < n; i++)
+        for(j = 0; j < n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(i != j && cost[i][j] == 0)
+                cost[i][j] = INF;
+        }
+    visited[0] = 1;
+    path[0] = 0;
+    tsp(0, 1, 0);
+    printf("Minimum tour: ");
+    for(i = 0; i < n; i++)
+        printf("%d -> ", best_path[i] + 1);
+    printf("1\nMinimum tour cost = %d\n", best);
+    return 0;
+}
+
+/* --- Input (type this) ---
+4
+ 0 20 10 12
+20  0 15 11
+10 15  0 17
+12 11 17  0
+*/
+
+/* --- Output ---
+Enter number of cities: 4
+Enter cost matrix (0 for no edge):
+ 0 20 10 12
+20  0 15 11
+10 15  0 17
+12 11 17  0
+Minimum tour: 1 -> 3 -> 2 -> 4 -> 1
+Minimum tour cost = 48
+*/
+
+/* Answer:
+   Minimum tour cost 48: 0 → 2 → 1 → 3 → 0 (printed as 1 → 3 → 2 → 4 → 1).
+*/
+
+
+/* ============================== SET 4 ============================== */
+
+/* ----- Question 1  [DFS · Connectivity · lab program Int-1 · 1a] -----
+   Check whether a given graph is connected or not using DFS method.
+   Graph-1 · Edges read from the figure: A–B, A–C, A–E, A–G, D–E, D–F, E–F,
+   F–G · Typed as A = 1, B = 2, C = 3, D = 4, E = 5, F = 6, G = 7
+   Graph-2 · Edges read from the figure: 1–3, 1–4, 3–4, 2–5
+*/
+
+#include <stdio.h>
+int a[20][20], reach[20], n;
+
+void dfs(int v)
+{
+    int i;
+    reach[v] = 1;
+    for(i = 1; i <= n; i++)
+    {
+        /* an edge in either direction joins v and i */
+        if((a[v][i] || a[i][v]) && !reach[i])
+        {
+            printf("\n %d->%d", v, i);
+            dfs(i);
+        }
+    }
+}
+
+int main()
+{
+    int i, j, count = 0;
+    printf("\n Enter number of vertices:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        reach[i] = 0;
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    }
+    dfs(1);
+    for(i = 1; i <= n; i++)
+        if(reach[i])
+            count++;
+    if(count == n)
+        printf("\n Graph is connected\n");
+    else
+        printf("\n Graph is NOT connected\n");
+    return 0;
+}
+
+/* --- Input · Graph-1 (type this) ---
+7
+0 1 1 0 1 0 1
+1 0 0 0 0 0 0
+1 0 0 0 0 0 0
+0 0 0 0 1 1 0
+1 0 0 1 0 1 0
+0 0 0 1 1 0 1
+1 0 0 0 0 1 0
+*/
+
+/* --- Output · Graph-1 ---
+ Enter number of vertices:7
+
+ Enter the adjacency matrix:
+0 1 1 0 1 0 1
+1 0 0 0 0 0 0
+1 0 0 0 0 0 0
+0 0 0 0 1 1 0
+1 0 0 1 0 1 0
+0 0 0 1 1 0 1
+1 0 0 0 0 1 0
+
+ 1->2
+ 1->3
+ 1->5
+ 5->4
+ 4->6
+ 6->7
+ Graph is connected
+*/
+
+/* --- Input · Graph-2 (type this) ---
+5
+0 0 1 1 0
+0 0 0 0 1
+1 0 0 1 0
+1 0 1 0 0
+0 1 0 0 0
+*/
+
+/* --- Output · Graph-2 ---
+ Enter number of vertices:5
+
+ Enter the adjacency matrix:
+0 0 1 1 0
+0 0 0 0 1
+1 0 0 1 0
+1 0 1 0 0
+0 1 0 0 0
+
+ 1->3
+ 3->4
+ Graph is NOT connected
+*/
+
+/* Answer:
+   Graph-1 is connected. Graph-2 is not connected: {1, 3, 4} and {2, 5} are
+   separate.
+*/
+
+/* ----- Question 2  [Knapsack · Greedy · lab program Int-1 · 3b] -----
+   Implement Knapsack problem using Greedy Method.
+   Given: n = 7, m = 15, (p1–p7) = {5, 10, 15, 7, 8, 9, 4}, (w1–w7) = {1, 3,
+   5, 4, 1, 3, 2}
+*/
+
+#include <stdio.h>
+
+int main()
+{
+    float w[20], p[20], ratio[20], x[20], cap, u, tp = 0;
+    int n, i, j, t, id[20];
+    printf("\nEnter the no. of objects:- ");
+    scanf("%d", &n);
+    printf("Enter the weights of %d objects:- ", n);
+    for(i = 0; i < n; i++)
+        scanf("%f", &w[i]);
+    printf("Enter the profits of %d objects:- ", n);
+    for(i = 0; i < n; i++)
+        scanf("%f", &p[i]);
+    printf("Enter the capacity of knapsack:- ");
+    scanf("%f", &cap);
+    for(i = 0; i < n; i++)
+    {
+        ratio[i] = p[i] / w[i];
+        x[i] = 0;
+        id[i] = i;
+    }
+    /* sort item numbers by profit/weight, highest first */
+    for(i = 0; i < n - 1; i++)
+        for(j = 0; j < n - i - 1; j++)
+            if(ratio[id[j]] < ratio[id[j + 1]])
+            {
+                t = id[j];
+                id[j] = id[j + 1];
+                id[j + 1] = t;
+            }
+    u = cap;
+    for(i = 0; i < n; i++)
+    {
+        j = id[i];
+        if(w[j] > u)
+        {
+            x[j] = u / w[j];
+            tp = tp + x[j] * p[j];
+            break;
+        }
+        x[j] = 1.0;
+        tp = tp + p[j];
+        u = u - w[j];
+    }
+    printf("\nItem\tWeight\tProfit\tP/W\tFraction\n");
+    for(i = 0; i < n; i++)
+        printf("%d\t%.0f\t%.0f\t%.2f\t%.2f\n", i + 1, w[i], p[i], ratio[i], x[i]);
+    printf("\nMaximum profit is:- %.2f\n", tp);
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+1 3 5 4 1 3 2
+5 10 15 7 8 9 4
+15
+*/
+
+/* --- Output ---
+Enter the no. of objects:- 7
+Enter the weights of 7 objects:- 1 3 5 4 1 3 2
+Enter the profits of 7 objects:- 5 10 15 7 8 9 4
+Enter the capacity of knapsack:- 15
+
+Item    Weight  Profit  P/W     Fraction
+1       1       5       5.00    1.00
+2       3       10      3.33    1.00
+3       5       15      3.00    1.00
+4       4       7       1.75    0.00
+5       1       8       8.00    1.00
+6       3       9       3.00    1.00
+7       2       4       2.00    1.00
+
+Maximum profit is:- 51.00
+*/
+
+/* Answer:
+   Maximum profit 51.00: every item except item 4, and the capacity is used
+   up exactly.
+*/
+
+
+/* ============================== SET 5 ============================== */
+
+/* ----- Question 1  [Hamiltonian Cycle · lab program Int-2 · 6] -----
+   Obtain the Hamiltonian cycle for the following graph.
+   Edges read from the figure: 1–2, 1–3, 1–4, 2–3, 2–5, 3–4, 3–5, 3–6, 4–6,
+   5–6
+   Note: The weights on the edges don't matter for a Hamiltonian cycle, so
+   each edge is entered as 1.
+*/
+
+#include <stdio.h>
+#define MAX 20
+int a[MAX][MAX], path[MAX], n;
+
+int safe(int vertex, int pos)
+{
+    int i;
+    if(!a[path[pos - 1]][vertex])
+        return 0;
+    for(i = 1; i < pos; i++)
+        if(path[i] == vertex)
+            return 0;
+    return 1;
+}
+
+int hamiltonian(int pos)
+{
+    int vertex;
+    if(pos > n)
+        return a[path[n]][path[1]] != 0;
+    for(vertex = 2; vertex <= n; vertex++)
+        if(safe(vertex, pos))
+        {
+            path[pos] = vertex;
+            if(hamiltonian(pos + 1))
+                return 1;
+            path[pos] = 0;
+        }
+    return 0;
+}
+
+int main()
+{
+    int i, j;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    path[1] = 1;
+    if(hamiltonian(2))
+    {
+        printf("Hamiltonian cycle: ");
+        for(i = 1; i <= n; i++)
+            printf("%d ", path[i]);
+        printf("%d\n", path[1]);
+    }
+    else
+        printf("No Hamiltonian cycle\n");
+    return 0;
+}
+
+/* --- Input (type this) ---
+6
+0 1 1 1 0 0
+1 0 1 0 1 0
+1 1 0 1 1 1
+1 0 1 0 0 1
+0 1 1 0 0 1
+0 0 1 1 1 0
+*/
+
+/* --- Output ---
+Enter number of vertices: 6
+Enter adjacency matrix:
+0 1 1 1 0 0
+1 0 1 0 1 0
+1 1 0 1 1 1
+1 0 1 0 0 1
+0 1 1 0 0 1
+0 0 1 1 1 0
+Hamiltonian cycle: 1 2 3 5 6 4 1
+*/
+
+/* Answer:
+   Hamiltonian cycle 1 → 2 → 3 → 5 → 6 → 4 → 1.
+*/
+
+/* ----- Question 2  [0/1 Knapsack · DP · lab program Int-1 · 3c] -----
+   Implement Knapsack problem using Dynamic Programming.
+   Given: n = 4, m = 10, (p1–p4) = {10, 40, 30, 50}, (w1–w4) = {5, 4, 6, 3}
+*/
+
+#include <stdio.h>
+int w[10], p[10], v[10][100], n, i, j, cap, x[10] = {0};
+
+int max(int i, int j)
+{
+    return ((i > j) ? i : j);
+}
+
+int knap(int i, int j)
+{
+    int value;
+    if(v[i][j] < 0)
+    {
+        if(j < w[i])
+            value = knap(i - 1, j);
+        else
+            value = max(knap(i - 1, j), p[i] + knap(i - 1, j - w[i]));
+        v[i][j] = value;
+    }
+    return(v[i][j]);
+}
+
+int main()
+{
+    int profit;
+    printf("\nEnter the number of items: ");
+    scanf("%d", &n);
+    printf("Enter the profit and weight of each item\n");
+    for(i = 1; i <= n; i++)
+    {
+        printf("Item %d (profit weight): ", i);
+        scanf("%d%d", &p[i], &w[i]);
+    }
+    printf("Enter the capacity: ");
+    scanf("%d", &cap);
+    for(i = 0; i <= n; i++)
+        for(j = 0; j <= cap; j++)
+        {
+            if((i == 0) || (j == 0))
+                v[i][j] = 0;
+            else
+                v[i][j] = -1;
+        }
+    profit = knap(n, cap);
+    i = n;
+    j = cap;
+    while(j != 0 && i != 0)
+    {
+        if(v[i][j] != v[i - 1][j])
+        {
+            x[i] = 1;
+            j = j - w[i];
+        }
+        i--;
+    }
+    printf("\nItems included are\nItem\tWeight\tProfit\n");
+    for(i = 1; i <= n; i++)
+        if(x[i])
+            printf("%d\t%d\t%d\n", i, w[i], p[i]);
+    printf("Total profit = %d\n", profit);
+    return 0;
+}
+
+/* --- Input (type this) ---
+4
+10 5
+40 4
+30 6
+50 3
+10
+*/
+
+/* --- Output ---
+Enter the number of items: 4
+Enter the profit and weight of each item
+Item 1 (profit weight): 10 5
+Item 2 (profit weight): 40 4
+Item 3 (profit weight): 30 6
+Item 4 (profit weight): 50 3
+Enter the capacity: 10
+
+Items included are
+Item    Weight  Profit
+2       4       40
+4       3       50
+Total profit = 90
+*/
+
+/* Answer:
+   Total profit 90: items 2 and 4 (weight 4 + 3 = 7).
+*/
+
+
+/* ============================== SET 6 ============================== */
+
+/* ----- Question 1  [Quick Sort · lab program Int-1 · 2b] -----
+   Sort a given set of elements using the Quicksort method and determine the
+   time required to sort the elements. Repeat the experiment for different
+   values of n, the number of elements in the list to be sorted. The
+   elements can be read from a file or can be generated using the random
+   number generator or can be read from the user.
+   Given: Sort the random numbers generated between 100–200
+   Note: Run it again with other values of n (up to 99) and compare the
+   times. Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Exch(int *p, int *q)
+{
+    int temp = *p;
+    *p = *q;
+    *q = temp;
+}
+
+int partition(int a[], int low, int high)
+{
+    int key = low;
+    int i = low + 1;
+    int j = high;
+    while(i <= j)
+    {
+        while(i <= high && a[i] <= a[key])
+            i = i + 1;
+        while(a[j] > a[key])
+            j = j - 1;
+        if(i < j)
+            Exch(&a[i], &a[j]);
+    }
+    Exch(&a[j], &a[key]);
+    return j;
+}
+
+void QuickSort(int a[], int low, int high)
+{
+    int j;
+    if(low >= high)
+        return;
+    j = partition(a, low, high);
+    QuickSort(a, low, j - 1);
+    QuickSort(a, j + 1, high);
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        QuickSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 10, random 100–200 (type this) ---
+10
+1
+100 200
+*/
+
+/* --- Output · n = 10, random 100–200 · sample run ---
+ Enter How many Numbers: 10
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 100 200
+
+ The Numbers are:
+ 154 107 186 185 111 107 125 112 128 112
+ Sorted Numbers are:
+ 107 107 111 112 112 125 128 154 185 186
+ The time taken is 1.665000e-07 sec
+*/
+
+/* --- Input · n = 25, random 100–200 (type this) ---
+25
+1
+100 200
+*/
+
+/* --- Output · n = 25, random 100–200 · sample run ---
+ Enter How many Numbers: 25
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 100 200
+
+ The Numbers are:
+ 154 107 186 185 111 107 125 112 128 112 188 156 140 108 120 136 154 140 107 123 111 116 130 174 143
+ Sorted Numbers are:
+ 107 107 107 108 111 111 112 112 116 120 123 125 128 130 136 140 140 143 154 154 156 174 185 186 188
+ The time taken is 5.514000e-07 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [Dijkstra · lab program Int-2 · 1] -----
+   From a given vertex in a weighted connected graph, find shortest paths to
+   other vertices using Dijkstra's algorithm.
+   Edges read from the figure: 1→2 (6), 1→3 (2), 1→4 (7), 2→4 (5), 3→4 (1),
+   3→6 (8), 4→6 (4), 5→1 (3), 5→2 (4)
+   Directed edges: row = from, column = to.
+   Note: Vertex 5 is the source: it is the only vertex with no incoming
+   edge, so every other vertex is reachable from it.
+*/
+
+#include <stdio.h>
+#define INF 99999
+int cost[20][20], dist[20], visited[20], prev[20], n;
+
+void path(int i)   /* prints the path from the source to i */
+{
+    if(prev[i] != 0)
+        path(prev[i]);
+    printf("%d ", i);
+}
+
+int main()
+{
+    int v, i, j, u, min, count;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(i != j && cost[i][j] == 0)
+                cost[i][j] = INF;
+        }
+    printf("Enter source vertex: ");
+    scanf("%d", &v);
+    for(i = 1; i <= n; i++)
+    {
+        dist[i] = cost[v][i];
+        visited[i] = 0;
+        prev[i] = 0;
+        if(cost[v][i] != INF)
+            prev[i] = v;
+    }
+    dist[v] = 0;
+    prev[v] = 0;
+    visited[v] = 1;
+    for(count = 1; count < n; count++)
+    {
+        min = INF;
+        u = -1;
+        for(i = 1; i <= n; i++)
+            if(!visited[i] && dist[i] < min)
+            {
+                min = dist[i];
+                u = i;
+            }
+        if(u == -1)
+            break;
+        visited[u] = 1;
+        for(i = 1; i <= n; i++)
+            if(!visited[i] && dist[u] + cost[u][i] < dist[i])
+            {
+                dist[i] = dist[u] + cost[u][i];
+                prev[i] = u;
+            }
+    }
+    printf("Shortest paths from %d:\n", v);
+    for(i = 1; i <= n; i++)
+        if(i != v)
+        {
+            if(dist[i] == INF)
+                printf("%d -> %d: unreachable\n", v, i);
+            else
+            {
+                printf("%d -> %d: cost %d, path: ", v, i, dist[i]);
+                path(i);
+                printf("\n");
+            }
+        }
+    return 0;
+}
+
+/* --- Input · Source 5 (type this) ---
+6
+0 6 2 7 0 0
+0 0 0 5 0 0
+0 0 0 1 0 8
+0 0 0 0 0 4
+3 4 0 0 0 0
+0 0 0 0 0 0
+5
+*/
+
+/* --- Output · Source 5 ---
+Enter number of vertices: 6
+Enter cost matrix (0 for no edge):
+0 6 2 7 0 0
+0 0 0 5 0 0
+0 0 0 1 0 8
+0 0 0 0 0 4
+3 4 0 0 0 0
+0 0 0 0 0 0
+Enter source vertex: 5
+Shortest paths from 5:
+5 -> 1: cost 3, path: 5 1
+5 -> 2: cost 4, path: 5 2
+5 -> 3: cost 5, path: 5 1 3
+5 -> 4: cost 6, path: 5 1 3 4
+5 -> 6: cost 10, path: 5 1 3 4 6
+*/
+
+/* Answer:
+   From 5: 1 = 3, 2 = 4, 3 = 5 (5-1-3), 4 = 6 (5-1-3-4), 6 = 10 (5-1-3-4-6).
+*/
+
+
+/* ============================== SET 7 ============================== */
+
+/* ----- Question 1  [Merge Sort · lab program Int-1 · 2a] -----
+   Implement Merge Sort algorithm to sort a given set of elements and
+   determine the time required to sort the elements. Repeat the experiment
+   for different values of n, the number of elements in the list to be
+   sorted. The elements can be read from a file or can be generated using
+   the random number generator or can be read from the user.
+   Given: 47, 21, 90, 64, 86, 32, 55
+   Note: The time changes on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Merge(int a[], int low, int mid, int high)
+{
+    int i, j, k, temp[high - low + 1];
+    i = low;
+    k = 0;
+    j = mid + 1;
+    while(i <= mid && j <= high)
+    {
+        if(a[i] < a[j])
+        {
+            temp[k] = a[i];
+            k++;
+            i++;
+        }
+        else
+        {
+            temp[k] = a[j];
+            k++;
+            j++;
+        }
+    }
+    while(i <= mid)
+    {
+        temp[k] = a[i];
+        k++;
+        i++;
+    }
+    while(j <= high)
+    {
+        temp[k] = a[j];
+        k++;
+        j++;
+    }
+    for(i = low; i <= high; i++)
+        a[i] = temp[i - low];
+}
+
+void MergeSort(int a[], int low, int high)
+{
+    int mid;
+    if(low < high)
+    {
+        mid = (low + high) / 2;
+        MergeSort(a, low, mid);
+        MergeSort(a, mid + 1, high);
+        Merge(a, low, mid, high);
+    }
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        MergeSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+2
+47 21 90 64 86 32 55
+*/
+
+/* --- Output ---
+ Enter How many Numbers: 7
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 2
+ Enter 7 numbers: 47 21 90 64 86 32 55
+
+ The Numbers are:
+ 47 21 90 64 86 32 55
+ Sorted Numbers are:
+ 21 32 47 55 64 86 90
+ The time taken is 1.689000e-07 sec
+*/
+
+/* Answer:
+   21 32 47 55 64 86 90.
+*/
+
+/* ----- Question 2  [Dijkstra · lab program Int-2 · 1] -----
+   From a given vertex in a weighted connected graph, find shortest paths to
+   other vertices using Dijkstra's algorithm.
+   Edges read from the figure: 1→2 (3), 1→3 (8), 1→5 (4), 2→4 (1), 2→5 (7),
+   3→2 (4), 4→1 (2), 4→3 (5), 5→4 (6)
+   Directed edges: row = from, column = to.
+*/
+
+#include <stdio.h>
+#define INF 99999
+int cost[20][20], dist[20], visited[20], prev[20], n;
+
+void path(int i)   /* prints the path from the source to i */
+{
+    if(prev[i] != 0)
+        path(prev[i]);
+    printf("%d ", i);
+}
+
+int main()
+{
+    int v, i, j, u, min, count;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(i != j && cost[i][j] == 0)
+                cost[i][j] = INF;
+        }
+    printf("Enter source vertex: ");
+    scanf("%d", &v);
+    for(i = 1; i <= n; i++)
+    {
+        dist[i] = cost[v][i];
+        visited[i] = 0;
+        prev[i] = 0;
+        if(cost[v][i] != INF)
+            prev[i] = v;
+    }
+    dist[v] = 0;
+    prev[v] = 0;
+    visited[v] = 1;
+    for(count = 1; count < n; count++)
+    {
+        min = INF;
+        u = -1;
+        for(i = 1; i <= n; i++)
+            if(!visited[i] && dist[i] < min)
+            {
+                min = dist[i];
+                u = i;
+            }
+        if(u == -1)
+            break;
+        visited[u] = 1;
+        for(i = 1; i <= n; i++)
+            if(!visited[i] && dist[u] + cost[u][i] < dist[i])
+            {
+                dist[i] = dist[u] + cost[u][i];
+                prev[i] = u;
+            }
+    }
+    printf("Shortest paths from %d:\n", v);
+    for(i = 1; i <= n; i++)
+        if(i != v)
+        {
+            if(dist[i] == INF)
+                printf("%d -> %d: unreachable\n", v, i);
+            else
+            {
+                printf("%d -> %d: cost %d, path: ", v, i, dist[i]);
+                path(i);
+                printf("\n");
+            }
+        }
+    return 0;
+}
+
+/* --- Input · Source 1 (type this) ---
+5
+0 3 8 0 4
+0 0 0 1 7
+0 4 0 0 0
+2 0 5 0 0
+0 0 0 6 0
+1
+*/
+
+/* --- Output · Source 1 ---
+Enter number of vertices: 5
+Enter cost matrix (0 for no edge):
+0 3 8 0 4
+0 0 0 1 7
+0 4 0 0 0
+2 0 5 0 0
+0 0 0 6 0
+Enter source vertex: 1
+Shortest paths from 1:
+1 -> 2: cost 3, path: 1 2
+1 -> 3: cost 8, path: 1 3
+1 -> 4: cost 4, path: 1 2 4
+1 -> 5: cost 4, path: 1 5
+*/
+
+/* Answer:
+   From 1: 2 = 3, 3 = 8 (direct), 4 = 4 (1-2-4), 5 = 4.
+*/
+
+
+/* ============================== SET 8 ============================== */
+
+/* ----- Question 1  [N-Queens · lab program Int-2 · 4] -----
+   Implement N Queen's problem using Back Tracking.
+   Given: n = 5
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+int x[20], count = 0;
+
+int place(int k, int i)
+{
+    int j;
+    for(j = 1; j < k; j++)
+        if(x[j] == i || abs(x[j] - i) == abs(j - k))
+            return 0;
+    return 1;
+}
+
+void print_sol(int n)
+{
+    int i, j;
+    printf("\nSolution %d:\n", ++count);
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            printf(x[i] == j ? "Q " : "* ");
+        printf("\n");
+    }
+}
+
+void queen(int k, int n)
+{
+    int i;
+    for(i = 1; i <= n; i++)
+        if(place(k, i))
+        {
+            x[k] = i;
+            if(k == n)
+                print_sol(n);
+            else
+                queen(k + 1, n);
+        }
+}
+
+int main()
+{
+    int n;
+    printf("Enter number of queens: ");
+    scanf("%d", &n);
+    queen(1, n);
+    printf("\nTotal solutions = %d\n", count);
+    return 0;
+}
+
+/* --- Input (type this) ---
+5
+*/
+
+/* --- Output ---
+Enter number of queens: 5
+
+Solution 1:
+Q * * * *
+* * Q * *
+* * * * Q
+* Q * * *
+* * * Q *
+
+Solution 2:
+Q * * * *
+* * * Q *
+* Q * * *
+* * * * Q
+* * Q * *
+
+
+... (solutions 3 to 10 not shown) ...
+
+Total solutions = 10
+*/
+
+/* Answer:
+   10 solutions. Solution 1 puts the queens in columns 1 3 5 2 4 (row 1 to
+   row 5).
+*/
+
+/* ----- Question 2  [Dijkstra · lab program Int-2 · 1] -----
+   From a given vertex in a weighted connected graph, find shortest paths to
+   other vertices using Dijkstra's algorithm.
+   Edges read from the figure: 0→1 (2), 0→3 (1), 1→2 (1), 1→4 (9), 2→0 (4),
+   2→4 (3), 3→1 (3) · Typed as 0 = 1, 1 = 2, 2 = 3, 3 = 4, 4 = 5
+   Directed edges: row = from, column = to.
+   Note: The green vertex 0 is the source.
+*/
+
+#include <stdio.h>
+#define INF 99999
+int cost[20][20], dist[20], visited[20], prev[20], n;
+
+void path(int i)   /* prints the path from the source to i */
+{
+    if(prev[i] != 0)
+        path(prev[i]);
+    printf("%d ", i);
+}
+
+int main()
+{
+    int v, i, j, u, min, count;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(i != j && cost[i][j] == 0)
+                cost[i][j] = INF;
+        }
+    printf("Enter source vertex: ");
+    scanf("%d", &v);
+    for(i = 1; i <= n; i++)
+    {
+        dist[i] = cost[v][i];
+        visited[i] = 0;
+        prev[i] = 0;
+        if(cost[v][i] != INF)
+            prev[i] = v;
+    }
+    dist[v] = 0;
+    prev[v] = 0;
+    visited[v] = 1;
+    for(count = 1; count < n; count++)
+    {
+        min = INF;
+        u = -1;
+        for(i = 1; i <= n; i++)
+            if(!visited[i] && dist[i] < min)
+            {
+                min = dist[i];
+                u = i;
+            }
+        if(u == -1)
+            break;
+        visited[u] = 1;
+        for(i = 1; i <= n; i++)
+            if(!visited[i] && dist[u] + cost[u][i] < dist[i])
+            {
+                dist[i] = dist[u] + cost[u][i];
+                prev[i] = u;
+            }
+    }
+    printf("Shortest paths from %d:\n", v);
+    for(i = 1; i <= n; i++)
+        if(i != v)
+        {
+            if(dist[i] == INF)
+                printf("%d -> %d: unreachable\n", v, i);
+            else
+            {
+                printf("%d -> %d: cost %d, path: ", v, i, dist[i]);
+                path(i);
+                printf("\n");
+            }
+        }
+    return 0;
+}
+
+/* --- Input · Source 0 (entered as 1) (type this) ---
+5
+0 2 0 1 0
+0 0 1 0 9
+4 0 0 0 3
+0 3 0 0 0
+0 0 0 0 0
+1
+*/
+
+/* --- Output · Source 0 (entered as 1) ---
+Enter number of vertices: 5
+Enter cost matrix (0 for no edge):
+0 2 0 1 0
+0 0 1 0 9
+4 0 0 0 3
+0 3 0 0 0
+0 0 0 0 0
+Enter source vertex: 1
+Shortest paths from 1:
+1 -> 2: cost 2, path: 1 2
+1 -> 3: cost 3, path: 1 2 3
+1 -> 4: cost 1, path: 1 4
+1 -> 5: cost 6, path: 1 2 3 5
+*/
+
+/* Answer:
+   From 0: 1 = 2, 2 = 3 (0-1-2), 3 = 1, 4 = 6 (0-1-2-4). Printed numbers are
+   one more than the figure's.
+*/
+
+
+/* ============================== SET 9 ============================== */
+
+/* ----- Question 1  [Knapsack · Greedy · lab program Int-1 · 3b] -----
+   Implement Knapsack problem using Greedy Method.
+   Given: n = 5, m = 9, (p1–p5) = {20, 30, 35, 12, 3}, (w1–w5) = {2, 5, 7,
+   3, 1}
+*/
+
+#include <stdio.h>
+
+int main()
+{
+    float w[20], p[20], ratio[20], x[20], cap, u, tp = 0;
+    int n, i, j, t, id[20];
+    printf("\nEnter the no. of objects:- ");
+    scanf("%d", &n);
+    printf("Enter the weights of %d objects:- ", n);
+    for(i = 0; i < n; i++)
+        scanf("%f", &w[i]);
+    printf("Enter the profits of %d objects:- ", n);
+    for(i = 0; i < n; i++)
+        scanf("%f", &p[i]);
+    printf("Enter the capacity of knapsack:- ");
+    scanf("%f", &cap);
+    for(i = 0; i < n; i++)
+    {
+        ratio[i] = p[i] / w[i];
+        x[i] = 0;
+        id[i] = i;
+    }
+    /* sort item numbers by profit/weight, highest first */
+    for(i = 0; i < n - 1; i++)
+        for(j = 0; j < n - i - 1; j++)
+            if(ratio[id[j]] < ratio[id[j + 1]])
+            {
+                t = id[j];
+                id[j] = id[j + 1];
+                id[j + 1] = t;
+            }
+    u = cap;
+    for(i = 0; i < n; i++)
+    {
+        j = id[i];
+        if(w[j] > u)
+        {
+            x[j] = u / w[j];
+            tp = tp + x[j] * p[j];
+            break;
+        }
+        x[j] = 1.0;
+        tp = tp + p[j];
+        u = u - w[j];
+    }
+    printf("\nItem\tWeight\tProfit\tP/W\tFraction\n");
+    for(i = 0; i < n; i++)
+        printf("%d\t%.0f\t%.0f\t%.2f\t%.2f\n", i + 1, w[i], p[i], ratio[i], x[i]);
+    printf("\nMaximum profit is:- %.2f\n", tp);
+    return 0;
+}
+
+/* --- Input (type this) ---
+5
+2 5 7 3 1
+20 30 35 12 3
+9
+*/
+
+/* --- Output ---
+Enter the no. of objects:- 5
+Enter the weights of 5 objects:- 2 5 7 3 1
+Enter the profits of 5 objects:- 20 30 35 12 3
+Enter the capacity of knapsack:- 9
+
+Item    Weight  Profit  P/W     Fraction
+1       2       20      10.00   1.00
+2       5       30      6.00    1.00
+3       7       35      5.00    0.29
+4       3       12      4.00    0.00
+5       1       3       3.00    0.00
+
+Maximum profit is:- 60.00
+*/
+
+/* Answer:
+   Maximum profit 60.00: items 1 and 2 fully, 2/7 of item 3.
+*/
+
+/* ----- Question 2  [Floyd · lab program Int-2 · 2] -----
+   From a given vertex in a weighted connected graph, implement All Pairs
+   shortest path algorithm.
+   Edges read from the figure: 1→2 (3), 1→3 (2), 2→1 (2), 2→3 (3), 3→1 (3),
+   3→2 (2)
+   Directed edges: row = from, column = to.
+*/
+
+#include <stdio.h>
+#define INF 99999
+int main()
+{
+    int p[20][20], n, i, j, k;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &p[i][j]);
+            if(i != j && p[i][j] == 0)
+                p[i][j] = INF;
+        }
+    for(k = 1; k <= n; k++)
+        for(i = 1; i <= n; i++)
+            for(j = 1; j <= n; j++)
+                if(p[i][k] + p[k][j] < p[i][j])
+                    p[i][j] = p[i][k] + p[k][j];
+    printf("All-pairs shortest distances:\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            if(p[i][j] == INF)
+                printf("  INF");
+            else
+                printf("%5d", p[i][j]);
+        printf("\n");
+    }
+    return 0;
+}
+
+/* --- Input (type this) ---
+3
+0 3 2
+2 0 3
+3 2 0
+*/
+
+/* --- Output ---
+Enter number of vertices: 3
+Enter cost matrix (0 for no edge):
+0 3 2
+2 0 3
+3 2 0
+All-pairs shortest distances:
+    0    3    2
+    2    0    3
+    3    2    0
+*/
+
+/* Answer:
+   Every direct edge is already the shortest way, so the answer matrix
+   equals the input matrix.
+*/
+
+
+/* ============================== SET 10 ============================== */
+
+/* ----- Question 1  [DFS · Connectivity · lab program Int-1 · 1a] -----
+   Check whether a given graph is connected or not using DFS method.
+   Graph-1 · Edges read from the figure: 1→3, 2→3, 4→6, 6→5, 5→6
+   Graph-2 · Edges read from the figure: 1→3, 2→3, 3→6, 4→6, 4→5, 6→5, 5→6
+   Directed edges: row = from, column = to.
+   Note: The figures show the label 6 twice; both are taken as the same
+   vertex 6. Connectivity ignores the arrow directions.
+*/
+
+#include <stdio.h>
+int a[20][20], reach[20], n;
+
+void dfs(int v)
+{
+    int i;
+    reach[v] = 1;
+    for(i = 1; i <= n; i++)
+    {
+        /* an edge in either direction joins v and i */
+        if((a[v][i] || a[i][v]) && !reach[i])
+        {
+            printf("\n %d->%d", v, i);
+            dfs(i);
+        }
+    }
+}
+
+int main()
+{
+    int i, j, count = 0;
+    printf("\n Enter number of vertices:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        reach[i] = 0;
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    }
+    dfs(1);
+    for(i = 1; i <= n; i++)
+        if(reach[i])
+            count++;
+    if(count == n)
+        printf("\n Graph is connected\n");
+    else
+        printf("\n Graph is NOT connected\n");
+    return 0;
+}
+
+/* --- Input · Graph-1 (type this) ---
+6
+0 0 1 0 0 0
+0 0 1 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 1
+0 0 0 0 0 1
+0 0 0 0 1 0
+*/
+
+/* --- Output · Graph-1 ---
+ Enter number of vertices:6
+
+ Enter the adjacency matrix:
+0 0 1 0 0 0
+0 0 1 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 1
+0 0 0 0 0 1
+0 0 0 0 1 0
+
+ 1->3
+ 3->2
+ Graph is NOT connected
+*/
+
+/* --- Input · Graph-2 (type this) ---
+6
+0 0 1 0 0 0
+0 0 1 0 0 0
+0 0 0 0 0 1
+0 0 0 0 1 1
+0 0 0 0 0 1
+0 0 0 0 1 0
+*/
+
+/* --- Output · Graph-2 ---
+ Enter number of vertices:6
+
+ Enter the adjacency matrix:
+0 0 1 0 0 0
+0 0 1 0 0 0
+0 0 0 0 0 1
+0 0 0 0 1 1
+0 0 0 0 0 1
+0 0 0 0 1 0
+
+ 1->3
+ 3->2
+ 3->6
+ 6->4
+ 4->5
+ Graph is connected
+*/
+
+/* Answer:
+   Graph-1 is not connected: {1, 2, 3} and {4, 5, 6} are separate. Graph-2
+   is connected (3→6 and 4→5 join the two parts).
+*/
+
+/* ----- Question 2  [Dijkstra · lab program Int-2 · 1] -----
+   From a given vertex in a weighted connected graph, find shortest paths to
+   other vertices using Dijkstra's algorithm.
+   Edges read from the figure: A→B (3), A→D (3), B→D (5), C→D (1), D→A (9) ·
+   Typed as A = 1, B = 2, C = 3, D = 4
+   Directed edges: row = from, column = to.
+   Note: Of the two curved edges, the one marked 3 points from A to D and
+   the one marked 9 points from D to A.
+*/
+
+#include <stdio.h>
+#define INF 99999
+int cost[20][20], dist[20], visited[20], prev[20], n;
+
+void path(int i)   /* prints the path from the source to i */
+{
+    if(prev[i] != 0)
+        path(prev[i]);
+    printf("%d ", i);
+}
+
+int main()
+{
+    int v, i, j, u, min, count;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(i != j && cost[i][j] == 0)
+                cost[i][j] = INF;
+        }
+    printf("Enter source vertex: ");
+    scanf("%d", &v);
+    for(i = 1; i <= n; i++)
+    {
+        dist[i] = cost[v][i];
+        visited[i] = 0;
+        prev[i] = 0;
+        if(cost[v][i] != INF)
+            prev[i] = v;
+    }
+    dist[v] = 0;
+    prev[v] = 0;
+    visited[v] = 1;
+    for(count = 1; count < n; count++)
+    {
+        min = INF;
+        u = -1;
+        for(i = 1; i <= n; i++)
+            if(!visited[i] && dist[i] < min)
+            {
+                min = dist[i];
+                u = i;
+            }
+        if(u == -1)
+            break;
+        visited[u] = 1;
+        for(i = 1; i <= n; i++)
+            if(!visited[i] && dist[u] + cost[u][i] < dist[i])
+            {
+                dist[i] = dist[u] + cost[u][i];
+                prev[i] = u;
+            }
+    }
+    printf("Shortest paths from %d:\n", v);
+    for(i = 1; i <= n; i++)
+        if(i != v)
+        {
+            if(dist[i] == INF)
+                printf("%d -> %d: unreachable\n", v, i);
+            else
+            {
+                printf("%d -> %d: cost %d, path: ", v, i, dist[i]);
+                path(i);
+                printf("\n");
+            }
+        }
+    return 0;
+}
+
+/* --- Input · Source A (entered as 1) (type this) ---
+4
+0 3 0 3
+0 0 0 5
+0 0 0 1
+9 0 0 0
+1
+*/
+
+/* --- Output · Source A (entered as 1) ---
+Enter number of vertices: 4
+Enter cost matrix (0 for no edge):
+0 3 0 3
+0 0 0 5
+0 0 0 1
+9 0 0 0
+Enter source vertex: 1
+Shortest paths from 1:
+1 -> 2: cost 3, path: 1 2
+1 -> 3: unreachable
+1 -> 4: cost 3, path: 1 4
+*/
+
+/* --- Input · Source C (entered as 3) (type this) ---
+4
+0 3 0 3
+0 0 0 5
+0 0 0 1
+9 0 0 0
+3
+*/
+
+/* --- Output · Source C (entered as 3) ---
+Enter number of vertices: 4
+Enter cost matrix (0 for no edge):
+0 3 0 3
+0 0 0 5
+0 0 0 1
+9 0 0 0
+Enter source vertex: 3
+Shortest paths from 3:
+3 -> 1: cost 10, path: 3 4 1
+3 -> 2: cost 13, path: 3 4 1 2
+3 -> 4: cost 1, path: 3 4
+*/
+
+/* Answer:
+   From A: B = 3, D = 3 (A→D directly), C is unreachable (no edge enters C).
+   From C: D = 1, A = 10, B = 13.
+*/
+
+
+/* ============================== SET 11 ============================== */
+
+/* ----- Question 1  [Quick Sort · lab program Int-1 · 2b] -----
+   Sort a given set of elements using the Quicksort method and determine the
+   time required to sort the elements. Repeat the experiment for different
+   values of n, the number of elements in the list to be sorted. The
+   elements can be read from a file or can be generated using the random
+   number generator or can be read from the user.
+   Note: Run it again with other values of n (up to 99) and compare the
+   times. Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Exch(int *p, int *q)
+{
+    int temp = *p;
+    *p = *q;
+    *q = temp;
+}
+
+int partition(int a[], int low, int high)
+{
+    int key = low;
+    int i = low + 1;
+    int j = high;
+    while(i <= j)
+    {
+        while(i <= high && a[i] <= a[key])
+            i = i + 1;
+        while(a[j] > a[key])
+            j = j - 1;
+        if(i < j)
+            Exch(&a[i], &a[j]);
+    }
+    Exch(&a[j], &a[key]);
+    return j;
+}
+
+void QuickSort(int a[], int low, int high)
+{
+    int j;
+    if(low >= high)
+        return;
+    j = partition(a, low, high);
+    QuickSort(a, low, j - 1);
+    QuickSort(a, j + 1, high);
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        QuickSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 10, random 1–100 (type this) ---
+10
+1
+1 100
+*/
+
+/* --- Output · n = 10, random 1–100 · sample run ---
+ Enter How many Numbers: 10
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 99 56 33 31 22 43 20 92 45 93
+ Sorted Numbers are:
+ 20 22 31 33 43 45 56 92 93 99
+ The time taken is 1.951000e-07 sec
+*/
+
+/* --- Input · n = 30, random 1–100 (type this) ---
+30
+1
+1 100
+*/
+
+/* --- Output · n = 30, random 1–100 · sample run ---
+ Enter How many Numbers: 30
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 99 56 33 31 22 43 20 92 45 93 24 48 67 53 65 32 90 89 2 14 88 90 82 95 62 45 95 24 5 26
+ Sorted Numbers are:
+ 2 5 14 20 22 24 24 26 31 32 33 43 45 45 48 53 56 62 65 67 82 88 89 90 90 92 93 95 95 99
+ The time taken is 7.529000e-07 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [Kruskal · lab program Int-1 · 4b] -----
+   Find Minimum Cost Spanning Tree of a given undirected graph using
+   Kruskal's algorithm.
+   Edges read from the figure: 1–2 (6), 1–3 (1), 1–4 (5), 2–3 (5), 2–5 (3),
+   3–4 (5), 3–5 (6), 3–6 (4), 4–6 (2), 5–6 (6)
+*/
+
+#include <stdio.h>
+int i, j, k, a, b, u, v, n, ne = 1;
+int min, mincost = 0, cost[9][9], parent[9];
+int find(int);
+int uni(int, int);
+
+int main()
+{
+    printf("\n\tImplementation of Kruskal's algorithm\n");
+    printf("\nEnter the no. of vertices\n");
+    scanf("%d", &n);
+    printf("\nEnter the cost adjacency matrix\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(cost[i][j] == 0)
+                cost[i][j] = 999;
+        }
+    }
+    printf("\nThe edges of Minimum Cost Spanning Tree are\n");
+    while(ne < n)
+    {
+        for(i = 1, min = 999; i <= n; i++)
+        {
+            for(j = 1; j <= n; j++)
+            {
+                if(cost[i][j] < min)
+                {
+                    min = cost[i][j];
+                    a = u = i;
+                    b = v = j;
+                }
+            }
+        }
+        u = find(u);
+        v = find(v);
+        if(uni(u, v))
+        {
+            printf("%d edge (%d,%d) =%d\n", ne++, a, b, min);
+            mincost += min;
+        }
+        cost[a][b] = cost[b][a] = 999;
+    }
+    printf("\n\tMinimum cost = %d\n", mincost);
+    return 0;
+}
+
+int find(int i)
+{
+    while(parent[i])
+        i = parent[i];
+    return i;
+}
+
+int uni(int i, int j)
+{
+    if(i != j)
+    {
+        parent[j] = i;
+        return 1;
+    }
+    return 0;
+}
+
+/* --- Input (type this) ---
+6
+0 6 1 5 0 0
+6 0 5 0 3 0
+1 5 0 5 6 4
+5 0 5 0 0 2
+0 3 6 0 0 6
+0 0 4 2 6 0
+*/
+
+/* --- Output ---
+        Implementation of Kruskal's algorithm
+
+Enter the no. of vertices
+6
+
+Enter the cost adjacency matrix
+0 6 1 5 0 0
+6 0 5 0 3 0
+1 5 0 5 6 4
+5 0 5 0 0 2
+0 3 6 0 0 6
+0 0 4 2 6 0
+
+The edges of Minimum Cost Spanning Tree are
+1 edge (1,3) =1
+2 edge (4,6) =2
+3 edge (2,5) =3
+4 edge (3,6) =4
+5 edge (2,3) =5
+
+        Minimum cost = 15
+*/
+
+/* Answer:
+   Minimum cost 15: edges 1–3 (1), 4–6 (2), 2–5 (3), 3–6 (4), 2–3 (5).
+*/
+
+
+/* ============================== SET 12 ============================== */
+
+/* ----- Question 1  [Merge Sort · lab program Int-1 · 2a] -----
+   Implement Merge Sort algorithm to sort a given set of elements and
+   determine the time required to sort the elements. Repeat the experiment
+   for different values of n, the number of elements in the list to be
+   sorted. The elements can be read from a file or can be generated using
+   the random number generator or can be read from the user.
+   Note: Run it again with other values of n (up to 99) and compare the
+   times. Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Merge(int a[], int low, int mid, int high)
+{
+    int i, j, k, temp[high - low + 1];
+    i = low;
+    k = 0;
+    j = mid + 1;
+    while(i <= mid && j <= high)
+    {
+        if(a[i] < a[j])
+        {
+            temp[k] = a[i];
+            k++;
+            i++;
+        }
+        else
+        {
+            temp[k] = a[j];
+            k++;
+            j++;
+        }
+    }
+    while(i <= mid)
+    {
+        temp[k] = a[i];
+        k++;
+        i++;
+    }
+    while(j <= high)
+    {
+        temp[k] = a[j];
+        k++;
+        j++;
+    }
+    for(i = low; i <= high; i++)
+        a[i] = temp[i - low];
+}
+
+void MergeSort(int a[], int low, int high)
+{
+    int mid;
+    if(low < high)
+    {
+        mid = (low + high) / 2;
+        MergeSort(a, low, mid);
+        MergeSort(a, mid + 1, high);
+        Merge(a, low, mid, high);
+    }
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        MergeSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 10, random 1–100 (type this) ---
+10
+1
+1 100
+*/
+
+/* --- Output · n = 10, random 1–100 · sample run ---
+ Enter How many Numbers: 10
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 49 81 100 13 69 85 68 60 62 98
+ Sorted Numbers are:
+ 13 49 60 62 68 69 81 85 98 100
+ The time taken is 3.285000e-07 sec
+*/
+
+/* --- Input · n = 30, random 1–100 (type this) ---
+30
+1
+1 100
+*/
+
+/* --- Output · n = 30, random 1–100 · sample run ---
+ Enter How many Numbers: 30
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 49 81 100 13 69 85 68 60 62 98 49 18 90 6 29 30 89 8 5 20 92 66 3 94 93 96 69 71 70 56
+ Sorted Numbers are:
+ 3 5 6 8 13 18 20 29 30 49 49 56 60 62 66 68 69 69 70 71 81 85 89 90 92 93 94 96 98 100
+ The time taken is 1.385400e-06 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [Prim · lab program Int-1 · 4a] -----
+   Find Minimum Cost Spanning Tree of a given undirected graph using Prim's
+   algorithm.
+   Edges read from the figure: 1–2 (8), 1–3 (9), 1–4 (7), 1–7 (7), 2–4 (5),
+   3–4 (15), 3–5 (6), 3–7 (5), 4–5 (8), 4–6 (9), 5–6 (11)
+*/
+
+#include <stdio.h>
+int a, b, u, v, n, i, j, ne = 1;
+int visited[10] = {0}, min, mincost = 0, cost[10][10];
+
+int main()
+{
+    printf("\n Enter the number of nodes:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(cost[i][j] == 0)
+                cost[i][j] = 999;
+        }
+    }
+    visited[1] = 1;
+    while(ne < n)
+    {
+        for(i = 1, min = 999; i <= n; i++)
+        {
+            for(j = 1; j <= n; j++)
+            {
+                if(cost[i][j] < min)
+                {
+                    if(visited[i] != 0)
+                    {
+                        min = cost[i][j];
+                        a = u = i;
+                        b = v = j;
+                    }
+                }
+            }
+        }
+        if(visited[u] == 0 || visited[v] == 0)
+        {
+            printf("\n Edge %d:(%d %d) cost:%d", ne++, a, b, min);
+            mincost += min;
+            visited[b] = 1;
+        }
+        cost[a][b] = cost[b][a] = 999;
+    }
+    printf("\n Minimum cost=%d\n", mincost);
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+ 0  8  9  7  0  0  7
+ 8  0  0  5  0  0  0
+ 9  0  0 15  6  0  5
+ 7  5 15  0  8  9  0
+ 0  0  6  8  0 11  0
+ 0  0  0  9 11  0  0
+ 7  0  5  0  0  0  0
+*/
+
+/* --- Output ---
+ Enter the number of nodes:7
+
+ Enter the adjacency matrix:
+ 0  8  9  7  0  0  7
+ 8  0  0  5  0  0  0
+ 9  0  0 15  6  0  5
+ 7  5 15  0  8  9  0
+ 0  0  6  8  0 11  0
+ 0  0  0  9 11  0  0
+ 7  0  5  0  0  0  0
+
+ Edge 1:(1 4) cost:7
+ Edge 2:(4 2) cost:5
+ Edge 3:(1 7) cost:7
+ Edge 4:(7 3) cost:5
+ Edge 5:(3 5) cost:6
+ Edge 6:(4 6) cost:9
+ Minimum cost=39
+*/
+
+/* Answer:
+   Minimum cost 39: edges 1–4 (7), 4–2 (5), 1–7 (7), 7–3 (5), 3–5 (6), 4–6
+   (9).
+*/
+
+
+/* ============================== SET 13 ============================== */
+
+/* ----- Question 1  [N-Queens · lab program Int-2 · 4] -----
+   Implement N Queen's problem using Back Tracking.
+   Given: n = 6
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+int x[20], count = 0;
+
+int place(int k, int i)
+{
+    int j;
+    for(j = 1; j < k; j++)
+        if(x[j] == i || abs(x[j] - i) == abs(j - k))
+            return 0;
+    return 1;
+}
+
+void print_sol(int n)
+{
+    int i, j;
+    printf("\nSolution %d:\n", ++count);
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            printf(x[i] == j ? "Q " : "* ");
+        printf("\n");
+    }
+}
+
+void queen(int k, int n)
+{
+    int i;
+    for(i = 1; i <= n; i++)
+        if(place(k, i))
+        {
+            x[k] = i;
+            if(k == n)
+                print_sol(n);
+            else
+                queen(k + 1, n);
+        }
+}
+
+int main()
+{
+    int n;
+    printf("Enter number of queens: ");
+    scanf("%d", &n);
+    queen(1, n);
+    printf("\nTotal solutions = %d\n", count);
+    return 0;
+}
+
+/* --- Input (type this) ---
+6
+*/
+
+/* --- Output ---
+Enter number of queens: 6
+
+Solution 1:
+* Q * * * *
+* * * Q * *
+* * * * * Q
+Q * * * * *
+* * Q * * *
+* * * * Q *
+
+Solution 2:
+* * Q * * *
+* * * * * Q
+* Q * * * *
+* * * * Q *
+Q * * * * *
+* * * Q * *
+
+Solution 3:
+* * * Q * *
+Q * * * * *
+* * * * Q *
+* Q * * * *
+* * * * * Q
+* * Q * * *
+
+Solution 4:
+* * * * Q *
+* * Q * * *
+Q * * * * *
+* * * * * Q
+* * * Q * *
+* Q * * * *
+
+Total solutions = 4
+*/
+
+/* Answer:
+   4 solutions. Solution 1 puts the queens in columns 2 4 6 1 3 5 (row 1 to
+   row 6).
+*/
+
+/* ----- Question 2  [Kruskal · lab program Int-1 · 4b] -----
+   Find Minimum Cost Spanning Tree of a given undirected graph using
+   Kruskal's algorithm.
+   Edges read from the figure: 0–1 (28), 0–5 (10), 1–2 (16), 1–6 (14), 2–3
+   (12), 3–4 (22), 3–6 (18), 4–5 (25), 4–6 (24) · Typed as 0 = 1, 1 = 2, 2 =
+   3, 3 = 4, 4 = 5, 5 = 6, 6 = 7
+*/
+
+#include <stdio.h>
+int i, j, k, a, b, u, v, n, ne = 1;
+int min, mincost = 0, cost[9][9], parent[9];
+int find(int);
+int uni(int, int);
+
+int main()
+{
+    printf("\n\tImplementation of Kruskal's algorithm\n");
+    printf("\nEnter the no. of vertices\n");
+    scanf("%d", &n);
+    printf("\nEnter the cost adjacency matrix\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(cost[i][j] == 0)
+                cost[i][j] = 999;
+        }
+    }
+    printf("\nThe edges of Minimum Cost Spanning Tree are\n");
+    while(ne < n)
+    {
+        for(i = 1, min = 999; i <= n; i++)
+        {
+            for(j = 1; j <= n; j++)
+            {
+                if(cost[i][j] < min)
+                {
+                    min = cost[i][j];
+                    a = u = i;
+                    b = v = j;
+                }
+            }
+        }
+        u = find(u);
+        v = find(v);
+        if(uni(u, v))
+        {
+            printf("%d edge (%d,%d) =%d\n", ne++, a, b, min);
+            mincost += min;
+        }
+        cost[a][b] = cost[b][a] = 999;
+    }
+    printf("\n\tMinimum cost = %d\n", mincost);
+    return 0;
+}
+
+int find(int i)
+{
+    while(parent[i])
+        i = parent[i];
+    return i;
+}
+
+int uni(int i, int j)
+{
+    if(i != j)
+    {
+        parent[j] = i;
+        return 1;
+    }
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+ 0 28  0  0  0 10  0
+28  0 16  0  0  0 14
+ 0 16  0 12  0  0  0
+ 0  0 12  0 22  0 18
+ 0  0  0 22  0 25 24
+10  0  0  0 25  0  0
+ 0 14  0 18 24  0  0
+*/
+
+/* --- Output ---
+        Implementation of Kruskal's algorithm
+
+Enter the no. of vertices
+7
+
+Enter the cost adjacency matrix
+ 0 28  0  0  0 10  0
+28  0 16  0  0  0 14
+ 0 16  0 12  0  0  0
+ 0  0 12  0 22  0 18
+ 0  0  0 22  0 25 24
+10  0  0  0 25  0  0
+ 0 14  0 18 24  0  0
+
+The edges of Minimum Cost Spanning Tree are
+1 edge (1,6) =10
+2 edge (3,4) =12
+3 edge (2,7) =14
+4 edge (2,3) =16
+5 edge (4,5) =22
+6 edge (5,6) =25
+
+        Minimum cost = 99
+*/
+
+/* Answer:
+   Minimum cost 99: edges 0–5 (10), 2–3 (12), 1–6 (14), 1–2 (16), 3–4 (22),
+   4–5 (25). Printed numbers are one more than the figure's.
+*/
+
+
+/* ============================== SET 14 ============================== */
+
+/* ----- Question 1  [DFS · Connectivity · lab program Int-1 · 1a] -----
+   Check whether a given graph is connected or not using DFS method.
+   Graph-1 · Edges read from the figure: 5→1, 5→4, 1→2, 1→4, 2→3, 4→3, 3→1
+   Graph-2 · Edges read from the figure: 2–3, 2–5, 3–4, 3–5, 4–5
+   Directed edges: row = from, column = to.
+*/
+
+#include <stdio.h>
+int a[20][20], reach[20], n;
+
+void dfs(int v)
+{
+    int i;
+    reach[v] = 1;
+    for(i = 1; i <= n; i++)
+    {
+        /* an edge in either direction joins v and i */
+        if((a[v][i] || a[i][v]) && !reach[i])
+        {
+            printf("\n %d->%d", v, i);
+            dfs(i);
+        }
+    }
+}
+
+int main()
+{
+    int i, j, count = 0;
+    printf("\n Enter number of vertices:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        reach[i] = 0;
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    }
+    dfs(1);
+    for(i = 1; i <= n; i++)
+        if(reach[i])
+            count++;
+    if(count == n)
+        printf("\n Graph is connected\n");
+    else
+        printf("\n Graph is NOT connected\n");
+    return 0;
+}
+
+/* --- Input · Graph-1 (type this) ---
+5
+0 1 0 1 0
+0 0 1 0 0
+1 0 0 0 0
+0 0 1 0 0
+1 0 0 1 0
+*/
+
+/* --- Output · Graph-1 ---
+ Enter number of vertices:5
+
+ Enter the adjacency matrix:
+0 1 0 1 0
+0 0 1 0 0
+1 0 0 0 0
+0 0 1 0 0
+1 0 0 1 0
+
+ 1->2
+ 2->3
+ 3->4
+ 4->5
+ Graph is connected
+*/
+
+/* --- Input · Graph-2 (type this) ---
+5
+0 0 0 0 0
+0 0 1 0 1
+0 1 0 1 1
+0 0 1 0 1
+0 1 1 1 0
+*/
+
+/* --- Output · Graph-2 ---
+ Enter number of vertices:5
+
+ Enter the adjacency matrix:
+0 0 0 0 0
+0 0 1 0 1
+0 1 0 1 1
+0 0 1 0 1
+0 1 1 1 0
+
+ Graph is NOT connected
+*/
+
+/* Answer:
+   Graph-1 is connected. Graph-2 is not connected: vertex 1 has no edges.
+*/
+
+/* ----- Question 2  [Kruskal · lab program Int-1 · 4b] -----
+   Find Minimum Cost Spanning Tree of a given undirected graph using
+   Kruskal's algorithm.
+   Edges read from the figure: 1–2 (2), 1–4 (1), 1–5 (4), 2–3 (3), 2–4 (3),
+   2–6 (7), 3–4 (5), 3–6 (8), 4–5 (9)
+*/
+
+#include <stdio.h>
+int i, j, k, a, b, u, v, n, ne = 1;
+int min, mincost = 0, cost[9][9], parent[9];
+int find(int);
+int uni(int, int);
+
+int main()
+{
+    printf("\n\tImplementation of Kruskal's algorithm\n");
+    printf("\nEnter the no. of vertices\n");
+    scanf("%d", &n);
+    printf("\nEnter the cost adjacency matrix\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(cost[i][j] == 0)
+                cost[i][j] = 999;
+        }
+    }
+    printf("\nThe edges of Minimum Cost Spanning Tree are\n");
+    while(ne < n)
+    {
+        for(i = 1, min = 999; i <= n; i++)
+        {
+            for(j = 1; j <= n; j++)
+            {
+                if(cost[i][j] < min)
+                {
+                    min = cost[i][j];
+                    a = u = i;
+                    b = v = j;
+                }
+            }
+        }
+        u = find(u);
+        v = find(v);
+        if(uni(u, v))
+        {
+            printf("%d edge (%d,%d) =%d\n", ne++, a, b, min);
+            mincost += min;
+        }
+        cost[a][b] = cost[b][a] = 999;
+    }
+    printf("\n\tMinimum cost = %d\n", mincost);
+    return 0;
+}
+
+int find(int i)
+{
+    while(parent[i])
+        i = parent[i];
+    return i;
+}
+
+int uni(int i, int j)
+{
+    if(i != j)
+    {
+        parent[j] = i;
+        return 1;
+    }
+    return 0;
+}
+
+/* --- Input (type this) ---
+6
+0 2 0 1 4 0
+2 0 3 3 0 7
+0 3 0 5 0 8
+1 3 5 0 9 0
+4 0 0 9 0 0
+0 7 8 0 0 0
+*/
+
+/* --- Output ---
+        Implementation of Kruskal's algorithm
+
+Enter the no. of vertices
+6
+
+Enter the cost adjacency matrix
+0 2 0 1 4 0
+2 0 3 3 0 7
+0 3 0 5 0 8
+1 3 5 0 9 0
+4 0 0 9 0 0
+0 7 8 0 0 0
+
+The edges of Minimum Cost Spanning Tree are
+1 edge (1,4) =1
+2 edge (1,2) =2
+3 edge (2,3) =3
+4 edge (1,5) =4
+5 edge (2,6) =7
+
+        Minimum cost = 17
+*/
+
+/* Answer:
+   Minimum cost 17: edges 1–4 (1), 1–2 (2), 2–3 (3), 1–5 (4), 2–6 (7).
+*/
+
+
+/* ============================== SET 15 ============================== */
+
+/* ----- Question 1  [Hamiltonian Cycle · lab program Int-2 · 6] -----
+   Obtain the Hamiltonian cycle for the given graph.
+   Edges read from the figure: 5→2, 5→0, 4→0, 4→1, 2→3, 3→1 · Typed as 0 =
+   1, 1 = 2, 2 = 3, 3 = 4, 4 = 5, 5 = 6
+   Directed edges: row = from, column = to.
+*/
+
+#include <stdio.h>
+#define MAX 20
+int a[MAX][MAX], path[MAX], n;
+
+int safe(int vertex, int pos)
+{
+    int i;
+    if(!a[path[pos - 1]][vertex])
+        return 0;
+    for(i = 1; i < pos; i++)
+        if(path[i] == vertex)
+            return 0;
+    return 1;
+}
+
+int hamiltonian(int pos)
+{
+    int vertex;
+    if(pos > n)
+        return a[path[n]][path[1]] != 0;
+    for(vertex = 2; vertex <= n; vertex++)
+        if(safe(vertex, pos))
+        {
+            path[pos] = vertex;
+            if(hamiltonian(pos + 1))
+                return 1;
+            path[pos] = 0;
+        }
+    return 0;
+}
+
+int main()
+{
+    int i, j;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    path[1] = 1;
+    if(hamiltonian(2))
+    {
+        printf("Hamiltonian cycle: ");
+        for(i = 1; i <= n; i++)
+            printf("%d ", path[i]);
+        printf("%d\n", path[1]);
+    }
+    else
+        printf("No Hamiltonian cycle\n");
+    return 0;
+}
+
+/* --- Input · As drawn (arrows kept) (type this) ---
+6
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 1 0 0
+0 1 0 0 0 0
+1 1 0 0 0 0
+1 0 1 0 0 0
+*/
+
+/* --- Output · As drawn (arrows kept) ---
+Enter number of vertices: 6
+Enter adjacency matrix:
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 1 0 0
+0 1 0 0 0 0
+1 1 0 0 0 0
+1 0 1 0 0 0
+No Hamiltonian cycle
+*/
+
+/* --- Input · If told to ignore the arrows (type this) ---
+6
+0 0 0 0 1 1
+0 0 0 1 1 0
+0 0 0 1 0 1
+0 1 1 0 0 0
+1 1 0 0 0 0
+1 0 1 0 0 0
+*/
+
+/* --- Output · If told to ignore the arrows ---
+Enter number of vertices: 6
+Enter adjacency matrix:
+0 0 0 0 1 1
+0 0 0 1 1 0
+0 0 0 1 0 1
+0 1 1 0 0 0
+1 1 0 0 0 0
+1 0 1 0 0 0
+Hamiltonian cycle: 1 5 2 4 3 6 1
+*/
+
+/* Answer:
+   As drawn there is no Hamiltonian cycle: the graph has no cycle at all (0
+   and 1 have no outgoing edge). If the arrows are ignored: 0 → 4 → 1 → 3 →
+   2 → 5 → 0 (printed 1 5 2 4 3 6 1).
+*/
+
+/* ----- Question 2  [Kruskal · lab program Int-1 · 4b] -----
+   Find Minimum Cost Spanning Tree of a given undirected graph using
+   Kruskal's algorithm.
+   Edges read from the figure: 1–2 (2), 1–5 (4), 1–6 (5), 1–7 (6), 2–3 (5),
+   2–4 (3), 2–7 (6), 3–4 (4), 4–5 (6), 4–7 (6), 5–6 (3), 5–7 (5)
+*/
+
+#include <stdio.h>
+int i, j, k, a, b, u, v, n, ne = 1;
+int min, mincost = 0, cost[9][9], parent[9];
+int find(int);
+int uni(int, int);
+
+int main()
+{
+    printf("\n\tImplementation of Kruskal's algorithm\n");
+    printf("\nEnter the no. of vertices\n");
+    scanf("%d", &n);
+    printf("\nEnter the cost adjacency matrix\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(cost[i][j] == 0)
+                cost[i][j] = 999;
+        }
+    }
+    printf("\nThe edges of Minimum Cost Spanning Tree are\n");
+    while(ne < n)
+    {
+        for(i = 1, min = 999; i <= n; i++)
+        {
+            for(j = 1; j <= n; j++)
+            {
+                if(cost[i][j] < min)
+                {
+                    min = cost[i][j];
+                    a = u = i;
+                    b = v = j;
+                }
+            }
+        }
+        u = find(u);
+        v = find(v);
+        if(uni(u, v))
+        {
+            printf("%d edge (%d,%d) =%d\n", ne++, a, b, min);
+            mincost += min;
+        }
+        cost[a][b] = cost[b][a] = 999;
+    }
+    printf("\n\tMinimum cost = %d\n", mincost);
+    return 0;
+}
+
+int find(int i)
+{
+    while(parent[i])
+        i = parent[i];
+    return i;
+}
+
+int uni(int i, int j)
+{
+    if(i != j)
+    {
+        parent[j] = i;
+        return 1;
+    }
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+0 2 0 0 4 5 6
+2 0 5 3 0 0 6
+0 5 0 4 0 0 0
+0 3 4 0 6 0 6
+4 0 0 6 0 3 5
+5 0 0 0 3 0 0
+6 6 0 6 5 0 0
+*/
+
+/* --- Output ---
+        Implementation of Kruskal's algorithm
+
+Enter the no. of vertices
+7
+
+Enter the cost adjacency matrix
+0 2 0 0 4 5 6
+2 0 5 3 0 0 6
+0 5 0 4 0 0 0
+0 3 4 0 6 0 6
+4 0 0 6 0 3 5
+5 0 0 0 3 0 0
+6 6 0 6 5 0 0
+
+The edges of Minimum Cost Spanning Tree are
+1 edge (1,2) =2
+2 edge (2,4) =3
+3 edge (5,6) =3
+4 edge (1,5) =4
+5 edge (3,4) =4
+6 edge (5,7) =5
+
+        Minimum cost = 21
+*/
+
+/* Answer:
+   Minimum cost 21: edges 1–2 (2), 2–4 (3), 5–6 (3), 1–5 (4), 3–4 (4), 5–7
+   (5).
+*/
+
+
+/* ============================== SET 16 ============================== */
+
+/* ----- Question 1  [Quick Sort · lab program Int-1 · 2b] -----
+   Sort a given set of elements using the Quicksort method and determine the
+   time required to sort the elements. Repeat the experiment for different
+   values of n, the number of elements in the list to be sorted. The
+   elements can be read from a file or can be generated using the random
+   number generator or can be read from the user.
+   Note: Run it again with other values of n (up to 99) and compare the
+   times. Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Exch(int *p, int *q)
+{
+    int temp = *p;
+    *p = *q;
+    *q = temp;
+}
+
+int partition(int a[], int low, int high)
+{
+    int key = low;
+    int i = low + 1;
+    int j = high;
+    while(i <= j)
+    {
+        while(i <= high && a[i] <= a[key])
+            i = i + 1;
+        while(a[j] > a[key])
+            j = j - 1;
+        if(i < j)
+            Exch(&a[i], &a[j]);
+    }
+    Exch(&a[j], &a[key]);
+    return j;
+}
+
+void QuickSort(int a[], int low, int high)
+{
+    int j;
+    if(low >= high)
+        return;
+    j = partition(a, low, high);
+    QuickSort(a, low, j - 1);
+    QuickSort(a, j + 1, high);
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        QuickSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 10, random 1–100 (type this) ---
+10
+1
+1 100
+*/
+
+/* --- Output · n = 10, random 1–100 · sample run ---
+ Enter How many Numbers: 10
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 43 20 90 43 22 62 99 66 83 52
+ Sorted Numbers are:
+ 20 22 43 43 52 62 66 83 90 99
+ The time taken is 1.255000e-07 sec
+*/
+
+/* --- Input · n = 30, random 1–100 (type this) ---
+30
+1
+1 100
+*/
+
+/* --- Output · n = 30, random 1–100 · sample run ---
+ Enter How many Numbers: 30
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 45 38 5 39 41 24 21 88 20 71 80 72 31 20 93 95 44 35 29 89 32 100 11 14 6 8 81 96 31 38
+ Sorted Numbers are:
+ 5 6 8 11 14 20 20 21 24 29 31 31 32 35 38 38 39 41 44 45 71 72 80 81 88 89 93 95 96 100
+ The time taken is 4.407000e-07 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [Prim · lab program Int-1 · 4a] -----
+   Find Minimum Cost Spanning Tree of a given undirected graph using Prim's
+   algorithm.
+   Edges read from the figure: 1–2 (16), 1–5 (19), 1–6 (21), 2–3 (6), 2–4
+   (5), 2–6 (11), 3–4 (10), 4–5 (18), 4–6 (14), 5–6 (33)
+*/
+
+#include <stdio.h>
+int a, b, u, v, n, i, j, ne = 1;
+int visited[10] = {0}, min, mincost = 0, cost[10][10];
+
+int main()
+{
+    printf("\n Enter the number of nodes:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(cost[i][j] == 0)
+                cost[i][j] = 999;
+        }
+    }
+    visited[1] = 1;
+    while(ne < n)
+    {
+        for(i = 1, min = 999; i <= n; i++)
+        {
+            for(j = 1; j <= n; j++)
+            {
+                if(cost[i][j] < min)
+                {
+                    if(visited[i] != 0)
+                    {
+                        min = cost[i][j];
+                        a = u = i;
+                        b = v = j;
+                    }
+                }
+            }
+        }
+        if(visited[u] == 0 || visited[v] == 0)
+        {
+            printf("\n Edge %d:(%d %d) cost:%d", ne++, a, b, min);
+            mincost += min;
+            visited[b] = 1;
+        }
+        cost[a][b] = cost[b][a] = 999;
+    }
+    printf("\n Minimum cost=%d\n", mincost);
+    return 0;
+}
+
+/* --- Input (type this) ---
+6
+ 0 16  0  0 19 21
+16  0  6  5  0 11
+ 0  6  0 10  0  0
+ 0  5 10  0 18 14
+19  0  0 18  0 33
+21 11  0 14 33  0
+*/
+
+/* --- Output ---
+ Enter the number of nodes:6
+
+ Enter the adjacency matrix:
+ 0 16  0  0 19 21
+16  0  6  5  0 11
+ 0  6  0 10  0  0
+ 0  5 10  0 18 14
+19  0  0 18  0 33
+21 11  0 14 33  0
+
+ Edge 1:(1 2) cost:16
+ Edge 2:(2 4) cost:5
+ Edge 3:(2 3) cost:6
+ Edge 4:(2 6) cost:11
+ Edge 5:(4 5) cost:18
+ Minimum cost=56
+*/
+
+/* Answer:
+   Minimum cost 56: edges 1–2 (16), 2–4 (5), 2–3 (6), 2–6 (11), 4–5 (18).
+*/
+
+
+/* ============================== SET 17 ============================== */
+
+/* ----- Question 1  [Merge Sort · lab program Int-1 · 2a] -----
+   Implement Merge Sort algorithm to sort a given set of elements and
+   determine the time required to sort the elements. Repeat the experiment
+   for different values of n, the number of elements in the list to be
+   sorted. The elements can be read from a file or can be generated using
+   the random number generator or can be read from the user.
+   Note: Run it again with other values of n (up to 99) and compare the
+   times. Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Merge(int a[], int low, int mid, int high)
+{
+    int i, j, k, temp[high - low + 1];
+    i = low;
+    k = 0;
+    j = mid + 1;
+    while(i <= mid && j <= high)
+    {
+        if(a[i] < a[j])
+        {
+            temp[k] = a[i];
+            k++;
+            i++;
+        }
+        else
+        {
+            temp[k] = a[j];
+            k++;
+            j++;
+        }
+    }
+    while(i <= mid)
+    {
+        temp[k] = a[i];
+        k++;
+        i++;
+    }
+    while(j <= high)
+    {
+        temp[k] = a[j];
+        k++;
+        j++;
+    }
+    for(i = low; i <= high; i++)
+        a[i] = temp[i - low];
+}
+
+void MergeSort(int a[], int low, int high)
+{
+    int mid;
+    if(low < high)
+    {
+        mid = (low + high) / 2;
+        MergeSort(a, low, mid);
+        MergeSort(a, mid + 1, high);
+        Merge(a, low, mid, high);
+    }
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        MergeSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 10, random 1–100 (type this) ---
+10
+1
+1 100
+*/
+
+/* --- Output · n = 10, random 1–100 · sample run ---
+ Enter How many Numbers: 10
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 69 3 36 63 24 6 87 69 28 15
+ Sorted Numbers are:
+ 3 6 15 24 28 36 63 69 69 87
+ The time taken is 2.732000e-07 sec
+*/
+
+/* --- Input · n = 30, random 1–100 (type this) ---
+30
+1
+1 100
+*/
+
+/* --- Output · n = 30, random 1–100 · sample run ---
+ Enter How many Numbers: 30
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 69 3 36 63 24 6 87 69 28 15 75 90 78 69 16 25 97 47 87 99 41 75 12 12 56 81 79 35 81 85
+ Sorted Numbers are:
+ 3 6 12 12 15 16 24 25 28 35 36 41 47 56 63 69 69 69 75 75 78 79 81 81 85 87 87 90 97 99
+ The time taken is 1.079000e-06 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [Prim · lab program Int-1 · 4a] -----
+   Find Minimum Cost Spanning Tree of a given undirected graph using Prim's
+   algorithm.
+   Edges read from the figure: 1–2 (28), 1–6 (10), 2–3 (16), 2–7 (14), 3–4
+   (12), 4–5 (22), 4–7 (18), 5–6 (25), 5–7 (24)
+*/
+
+#include <stdio.h>
+int a, b, u, v, n, i, j, ne = 1;
+int visited[10] = {0}, min, mincost = 0, cost[10][10];
+
+int main()
+{
+    printf("\n Enter the number of nodes:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(cost[i][j] == 0)
+                cost[i][j] = 999;
+        }
+    }
+    visited[1] = 1;
+    while(ne < n)
+    {
+        for(i = 1, min = 999; i <= n; i++)
+        {
+            for(j = 1; j <= n; j++)
+            {
+                if(cost[i][j] < min)
+                {
+                    if(visited[i] != 0)
+                    {
+                        min = cost[i][j];
+                        a = u = i;
+                        b = v = j;
+                    }
+                }
+            }
+        }
+        if(visited[u] == 0 || visited[v] == 0)
+        {
+            printf("\n Edge %d:(%d %d) cost:%d", ne++, a, b, min);
+            mincost += min;
+            visited[b] = 1;
+        }
+        cost[a][b] = cost[b][a] = 999;
+    }
+    printf("\n Minimum cost=%d\n", mincost);
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+ 0 28  0  0  0 10  0
+28  0 16  0  0  0 14
+ 0 16  0 12  0  0  0
+ 0  0 12  0 22  0 18
+ 0  0  0 22  0 25 24
+10  0  0  0 25  0  0
+ 0 14  0 18 24  0  0
+*/
+
+/* --- Output ---
+ Enter the number of nodes:7
+
+ Enter the adjacency matrix:
+ 0 28  0  0  0 10  0
+28  0 16  0  0  0 14
+ 0 16  0 12  0  0  0
+ 0  0 12  0 22  0 18
+ 0  0  0 22  0 25 24
+10  0  0  0 25  0  0
+ 0 14  0 18 24  0  0
+
+ Edge 1:(1 6) cost:10
+ Edge 2:(6 5) cost:25
+ Edge 3:(5 4) cost:22
+ Edge 4:(4 3) cost:12
+ Edge 5:(3 2) cost:16
+ Edge 6:(2 7) cost:14
+ Minimum cost=99
+*/
+
+/* Answer:
+   Minimum cost 99: edges 1–6 (10), 6–5 (25), 5–4 (22), 4–3 (12), 3–2 (16),
+   2–7 (14).
+*/
+
+
+/* ============================== SET 18 ============================== */
+
+/* ----- Question 1  [N-Queens · lab program Int-2 · 4] -----
+   Implement N Queen's problem using Back Tracking.
+   Given: n = 7
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+int x[20], count = 0;
+
+int place(int k, int i)
+{
+    int j;
+    for(j = 1; j < k; j++)
+        if(x[j] == i || abs(x[j] - i) == abs(j - k))
+            return 0;
+    return 1;
+}
+
+void print_sol(int n)
+{
+    int i, j;
+    printf("\nSolution %d:\n", ++count);
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            printf(x[i] == j ? "Q " : "* ");
+        printf("\n");
+    }
+}
+
+void queen(int k, int n)
+{
+    int i;
+    for(i = 1; i <= n; i++)
+        if(place(k, i))
+        {
+            x[k] = i;
+            if(k == n)
+                print_sol(n);
+            else
+                queen(k + 1, n);
+        }
+}
+
+int main()
+{
+    int n;
+    printf("Enter number of queens: ");
+    scanf("%d", &n);
+    queen(1, n);
+    printf("\nTotal solutions = %d\n", count);
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+*/
+
+/* --- Output ---
+Enter number of queens: 7
+
+Solution 1:
+Q * * * * * *
+* * Q * * * *
+* * * * Q * *
+* * * * * * Q
+* Q * * * * *
+* * * Q * * *
+* * * * * Q *
+
+Solution 2:
+Q * * * * * *
+* * * Q * * *
+* * * * * * Q
+* * Q * * * *
+* * * * * Q *
+* Q * * * * *
+* * * * Q * *
+
+
+... (solutions 3 to 40 not shown) ...
+
+Total solutions = 40
+*/
+
+/* Answer:
+   40 solutions. Solution 1 puts the queens in columns 1 3 5 7 2 4 6 (row 1
+   to row 7).
+*/
+
+/* ----- Question 2  [M-Colouring · lab program Int-2 · 5] -----
+   Apply M-colouring graph problem for the following graph.
+   Edges read from the figure: A–C, A–E, B–C, B–D, B–E, C–D, D–E · Typed as
+   A = 1, B = 2, C = 3, D = 4, E = 5
+*/
+
+#include <stdio.h>
+#define MAX 20
+int a[MAX][MAX], color[MAX], n, m, count = 0;
+
+int safe(int vertex, int c)
+{
+    int i;
+    for(i = 1; i <= n; i++)
+        if(a[vertex][i] && color[i] == c)
+            return 0;
+    return 1;
+}
+
+void coloring(int vertex)
+{
+    int c, i;
+    if(vertex > n)
+    {
+        printf("Solution %d: ", ++count);
+        for(i = 1; i <= n; i++)
+            printf("%d ", color[i]);
+        printf("\n");
+        return;
+    }
+    for(c = 1; c <= m; c++)
+        if(safe(vertex, c))
+        {
+            color[vertex] = c;
+            coloring(vertex + 1);
+            color[vertex] = 0;
+        }
+}
+
+int main()
+{
+    int i, j;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    printf("Enter number of colours: ");
+    scanf("%d", &m);
+    coloring(1);
+    if(count == 0)
+        printf("No colouring possible with %d colours\n", m);
+    else
+        printf("Total solutions = %d\n", count);
+    return 0;
+}
+
+/* --- Input · m = 3 (type this) ---
+5
+0 0 1 0 1
+0 0 1 1 1
+1 1 0 1 0
+0 1 1 0 1
+1 1 0 1 0
+3
+*/
+
+/* --- Output · m = 3 ---
+Enter number of vertices: 5
+Enter adjacency matrix:
+0 0 1 0 1
+0 0 1 1 1
+1 1 0 1 0
+0 1 1 0 1
+1 1 0 1 0
+Enter number of colours: 3
+Solution 1: 1 1 2 3 2
+Solution 2: 1 1 3 2 3
+Solution 3: 1 2 3 1 3
+Solution 4: 1 3 2 1 2
+Solution 5: 2 1 3 2 3
+Solution 6: 2 2 1 3 1
+Solution 7: 2 2 3 1 3
+Solution 8: 2 3 1 2 1
+Solution 9: 3 1 2 3 2
+Solution 10: 3 2 1 3 1
+Solution 11: 3 3 1 2 1
+Solution 12: 3 3 2 1 2
+Total solutions = 12
+*/
+
+/* --- Input · m = 2 (type this) ---
+5
+0 0 1 0 1
+0 0 1 1 1
+1 1 0 1 0
+0 1 1 0 1
+1 1 0 1 0
+2
+*/
+
+/* --- Output · m = 2 ---
+Enter number of vertices: 5
+Enter adjacency matrix:
+0 0 1 0 1
+0 0 1 1 1
+1 1 0 1 0
+0 1 1 0 1
+1 1 0 1 0
+Enter number of colours: 2
+No colouring possible with 2 colours
+*/
+
+/* Answer:
+   3 colours are needed (2 fail because B, C, D form a triangle). Solution 1
+   is A = 1, B = 1, C = 2, D = 3, E = 2, the same as the figure's
+   red/green/blue.
+*/
+
+
+/* ============================== SET 19 ============================== */
+
+/* ----- Question 1  [DFS · Connectivity · lab program Int-1 · 1a] -----
+   Check whether a given graph is connected or not using DFS method.
+   Graph-1 · Edges read from the figure: 1–2, 2–3, 1–4, 5–6, 6–7, 5–7
+   Graph-2 · Edges read from the figure: 1–2, 2–3, 1–4, 4–5, 4–6, 5–6, 6–7,
+   5–7
+*/
+
+#include <stdio.h>
+int a[20][20], reach[20], n;
+
+void dfs(int v)
+{
+    int i;
+    reach[v] = 1;
+    for(i = 1; i <= n; i++)
+    {
+        /* an edge in either direction joins v and i */
+        if((a[v][i] || a[i][v]) && !reach[i])
+        {
+            printf("\n %d->%d", v, i);
+            dfs(i);
+        }
+    }
+}
+
+int main()
+{
+    int i, j, count = 0;
+    printf("\n Enter number of vertices:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        reach[i] = 0;
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    }
+    dfs(1);
+    for(i = 1; i <= n; i++)
+        if(reach[i])
+            count++;
+    if(count == n)
+        printf("\n Graph is connected\n");
+    else
+        printf("\n Graph is NOT connected\n");
+    return 0;
+}
+
+/* --- Input · Graph-1 (type this) ---
+7
+0 1 0 1 0 0 0
+1 0 1 0 0 0 0
+0 1 0 0 0 0 0
+1 0 0 0 0 0 0
+0 0 0 0 0 1 1
+0 0 0 0 1 0 1
+0 0 0 0 1 1 0
+*/
+
+/* --- Output · Graph-1 ---
+ Enter number of vertices:7
+
+ Enter the adjacency matrix:
+0 1 0 1 0 0 0
+1 0 1 0 0 0 0
+0 1 0 0 0 0 0
+1 0 0 0 0 0 0
+0 0 0 0 0 1 1
+0 0 0 0 1 0 1
+0 0 0 0 1 1 0
+
+ 1->2
+ 2->3
+ 1->4
+ Graph is NOT connected
+*/
+
+/* --- Input · Graph-2 (type this) ---
+7
+0 1 0 1 0 0 0
+1 0 1 0 0 0 0
+0 1 0 0 0 0 0
+1 0 0 0 1 1 0
+0 0 0 1 0 1 1
+0 0 0 1 1 0 1
+0 0 0 0 1 1 0
+*/
+
+/* --- Output · Graph-2 ---
+ Enter number of vertices:7
+
+ Enter the adjacency matrix:
+0 1 0 1 0 0 0
+1 0 1 0 0 0 0
+0 1 0 0 0 0 0
+1 0 0 0 1 1 0
+0 0 0 1 0 1 1
+0 0 0 1 1 0 1
+0 0 0 0 1 1 0
+
+ 1->2
+ 2->3
+ 1->4
+ 4->5
+ 5->6
+ 6->7
+ Graph is connected
+*/
+
+/* Answer:
+   Graph-1 is not connected: {1, 2, 3, 4} and {5, 6, 7} are separate.
+   Graph-2 is connected (4–5 and 4–6 join them).
+*/
+
+/* ----- Question 2  [Hamiltonian Cycle · lab program Int-2 · 6] -----
+   Find Hamiltonian Cycle for the following graph.
+   Edges read from the figure: 1–2, 1–4, 1–5, 2–4, 2–5, 3–5, 3–6, 4–5, 5–6
+   Note: The weights on the edges don't matter for a Hamiltonian cycle, so
+   each edge is entered as 1.
+*/
+
+#include <stdio.h>
+#define MAX 20
+int a[MAX][MAX], path[MAX], n;
+
+int safe(int vertex, int pos)
+{
+    int i;
+    if(!a[path[pos - 1]][vertex])
+        return 0;
+    for(i = 1; i < pos; i++)
+        if(path[i] == vertex)
+            return 0;
+    return 1;
+}
+
+int hamiltonian(int pos)
+{
+    int vertex;
+    if(pos > n)
+        return a[path[n]][path[1]] != 0;
+    for(vertex = 2; vertex <= n; vertex++)
+        if(safe(vertex, pos))
+        {
+            path[pos] = vertex;
+            if(hamiltonian(pos + 1))
+                return 1;
+            path[pos] = 0;
+        }
+    return 0;
+}
+
+int main()
+{
+    int i, j;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    path[1] = 1;
+    if(hamiltonian(2))
+    {
+        printf("Hamiltonian cycle: ");
+        for(i = 1; i <= n; i++)
+            printf("%d ", path[i]);
+        printf("%d\n", path[1]);
+    }
+    else
+        printf("No Hamiltonian cycle\n");
+    return 0;
+}
+
+/* --- Input (type this) ---
+6
+0 1 0 1 1 0
+1 0 0 1 1 0
+0 0 0 0 1 1
+1 1 0 0 1 0
+1 1 1 1 0 1
+0 0 1 0 1 0
+*/
+
+/* --- Output ---
+Enter number of vertices: 6
+Enter adjacency matrix:
+0 1 0 1 1 0
+1 0 0 1 1 0
+0 0 0 0 1 1
+1 1 0 0 1 0
+1 1 1 1 0 1
+0 0 1 0 1 0
+No Hamiltonian cycle
+*/
+
+/* Answer:
+   No Hamiltonian cycle: 3 and 6 are joined only to each other and to 5, so
+   any cycle through them closes as 5-3-6-5 before visiting 1, 2 and 4.
+*/
+
+
+/* ============================== SET 20 ============================== */
+
+/* ----- Question 1  [TSP · Brute Force · lab program Int-2 · 3] -----
+   Solve TSP using Brute force approach for the following graph.
+   Edges read from the figure: A–B (4), A–C (7), A–D (6), B–C (8), B–D (2),
+   C–D (5) · Typed as A = 1, B = 2, C = 3, D = 4
+*/
+
+#include <stdio.h>
+#define MAX 10
+#define INF 99999
+int cost[MAX][MAX], visited[MAX], path[MAX], best_path[MAX];
+int n, best = INF;
+
+void tsp(int pos, int count, int total)
+{
+    int city, i;
+    if(count == n)
+    {
+        total = total + cost[pos][0];
+        if(total < best)
+        {
+            best = total;
+            for(i = 0; i < n; i++)
+                best_path[i] = path[i];
+        }
+        return;
+    }
+    for(city = 1; city < n; city++)
+        if(!visited[city])
+        {
+            visited[city] = 1;
+            path[count] = city;
+            tsp(city, count + 1, total + cost[pos][city]);
+            visited[city] = 0;
+        }
+}
+
+int main()
+{
+    int i, j;
+    printf("Enter number of cities: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 0; i < n; i++)
+        for(j = 0; j < n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(i != j && cost[i][j] == 0)
+                cost[i][j] = INF;
+        }
+    visited[0] = 1;
+    path[0] = 0;
+    tsp(0, 1, 0);
+    printf("Minimum tour: ");
+    for(i = 0; i < n; i++)
+        printf("%d -> ", best_path[i] + 1);
+    printf("1\nMinimum tour cost = %d\n", best);
+    return 0;
+}
+
+/* --- Input (type this) ---
+4
+0 4 7 6
+4 0 8 2
+7 8 0 5
+6 2 5 0
+*/
+
+/* --- Output ---
+Enter number of cities: 4
+Enter cost matrix (0 for no edge):
+0 4 7 6
+4 0 8 2
+7 8 0 5
+6 2 5 0
+Minimum tour: 1 -> 2 -> 4 -> 3 -> 1
+Minimum tour cost = 18
+*/
+
+/* Answer:
+   Minimum tour cost 18: A → B → D → C → A.
+*/
+
+/* ----- Question 2  [Prim · lab program Int-1 · 4a] -----
+   Find Minimum Cost Spanning Tree of a given undirected graph using Prim's
+   Algorithm.
+   Edges read from the figure: 1–2 (3), 1–3 (6), 2–3 (2), 2–4 (4), 3–4 (1),
+   3–5 (4), 3–6 (2), 4–5 (2), 4–7 (4), 5–6 (2), 5–7 (1), 6–7 (1)
+*/
+
+#include <stdio.h>
+int a, b, u, v, n, i, j, ne = 1;
+int visited[10] = {0}, min, mincost = 0, cost[10][10];
+
+int main()
+{
+    printf("\n Enter the number of nodes:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(cost[i][j] == 0)
+                cost[i][j] = 999;
+        }
+    }
+    visited[1] = 1;
+    while(ne < n)
+    {
+        for(i = 1, min = 999; i <= n; i++)
+        {
+            for(j = 1; j <= n; j++)
+            {
+                if(cost[i][j] < min)
+                {
+                    if(visited[i] != 0)
+                    {
+                        min = cost[i][j];
+                        a = u = i;
+                        b = v = j;
+                    }
+                }
+            }
+        }
+        if(visited[u] == 0 || visited[v] == 0)
+        {
+            printf("\n Edge %d:(%d %d) cost:%d", ne++, a, b, min);
+            mincost += min;
+            visited[b] = 1;
+        }
+        cost[a][b] = cost[b][a] = 999;
+    }
+    printf("\n Minimum cost=%d\n", mincost);
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+0 3 6 0 0 0 0
+3 0 2 4 0 0 0
+6 2 0 1 4 2 0
+0 4 1 0 2 0 4
+0 0 4 2 0 2 1
+0 0 2 0 2 0 1
+0 0 0 4 1 1 0
+*/
+
+/* --- Output ---
+ Enter the number of nodes:7
+
+ Enter the adjacency matrix:
+0 3 6 0 0 0 0
+3 0 2 4 0 0 0
+6 2 0 1 4 2 0
+0 4 1 0 2 0 4
+0 0 4 2 0 2 1
+0 0 2 0 2 0 1
+0 0 0 4 1 1 0
+
+ Edge 1:(1 2) cost:3
+ Edge 2:(2 3) cost:2
+ Edge 3:(3 4) cost:1
+ Edge 4:(3 6) cost:2
+ Edge 5:(6 7) cost:1
+ Edge 6:(7 5) cost:1
+ Minimum cost=10
+*/
+
+/* Answer:
+   Minimum cost 10: edges 1–2 (3), 2–3 (2), 3–4 (1), 3–6 (2), 6–7 (1), 7–5
+   (1).
+*/
+
+
+/* ============================== SET 21 ============================== */
+
+/* ----- Question 1  [Quick Sort · lab program Int-1 · 2b] -----
+   Sort a given set of elements using the Quicksort method and determine the
+   time required to sort the elements. Repeat the experiment for different
+   values of n, the number of elements in the list to be sorted. The
+   elements can be read from a file or can be generated using the random
+   number generator or can be read from the user.
+   Given: Sort 8 random numbers generated between 1 to 500
+   Note: Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Exch(int *p, int *q)
+{
+    int temp = *p;
+    *p = *q;
+    *q = temp;
+}
+
+int partition(int a[], int low, int high)
+{
+    int key = low;
+    int i = low + 1;
+    int j = high;
+    while(i <= j)
+    {
+        while(i <= high && a[i] <= a[key])
+            i = i + 1;
+        while(a[j] > a[key])
+            j = j - 1;
+        if(i < j)
+            Exch(&a[i], &a[j]);
+    }
+    Exch(&a[j], &a[key]);
+    return j;
+}
+
+void QuickSort(int a[], int low, int high)
+{
+    int j;
+    if(low >= high)
+        return;
+    j = partition(a, low, high);
+    QuickSort(a, low, j - 1);
+    QuickSort(a, j + 1, high);
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        QuickSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 8, random 1–500 (type this) ---
+8
+1
+1 500
+*/
+
+/* --- Output · n = 8, random 1–500 · sample run ---
+ Enter How many Numbers: 8
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 500
+
+ The Numbers are:
+ 388 127 324 302 148 198 63 118
+ Sorted Numbers are:
+ 63 118 127 148 198 302 324 388
+ The time taken is 1.330000e-07 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [Floyd · lab program Int-2 · 2] -----
+   Implement All-Pairs Shortest Paths Problem using Floyd's algorithm.
+   Edges read from the figure: 1→3 (12), 1→5 (60), 2→1 (10), 3→2 (20), 3→5
+   (32), 4→1 (7)
+   Directed edges: row = from, column = to.
+*/
+
+#include <stdio.h>
+#define INF 99999
+int main()
+{
+    int p[20][20], n, i, j, k;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &p[i][j]);
+            if(i != j && p[i][j] == 0)
+                p[i][j] = INF;
+        }
+    for(k = 1; k <= n; k++)
+        for(i = 1; i <= n; i++)
+            for(j = 1; j <= n; j++)
+                if(p[i][k] + p[k][j] < p[i][j])
+                    p[i][j] = p[i][k] + p[k][j];
+    printf("All-pairs shortest distances:\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            if(p[i][j] == INF)
+                printf("  INF");
+            else
+                printf("%5d", p[i][j]);
+        printf("\n");
+    }
+    return 0;
+}
+
+/* --- Input (type this) ---
+5
+ 0  0 12  0 60
+10  0  0  0  0
+ 0 20  0  0 32
+ 7  0  0  0  0
+ 0  0  0  0  0
+*/
+
+/* --- Output ---
+Enter number of vertices: 5
+Enter cost matrix (0 for no edge):
+ 0  0 12  0 60
+10  0  0  0  0
+ 0 20  0  0 32
+ 7  0  0  0  0
+ 0  0  0  0  0
+All-pairs shortest distances:
+    0   32   12  INF   44
+   10    0   22  INF   54
+   30   20    0  INF   32
+    7   39   19    0   51
+  INF  INF  INF  INF    0
+*/
+
+/* Answer:
+   Row = from, column = to. 1→2 = 32 (1-3-2), 1→5 = 44 (1-3-5), 4→5 = 51
+   (4-1-3-5). Row 5 is INF because 5 has no outgoing edge; column 4 is INF
+   because no edge enters 4.
+*/
+
+
+/* ============================== SET 22 ============================== */
+
+/* ----- Question 1  [Merge Sort · lab program Int-1 · 2a] -----
+   Implement Merge Sort algorithm to sort a given set of elements and
+   determine the time required to sort the elements. Repeat the experiment
+   for different values of n, the number of elements in the list to be
+   sorted. The elements can be read from a file or can be generated using
+   the random number generator or can be read from the user.
+   Given: Sort 10 random numbers generated between 1 to 200
+   Note: Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Merge(int a[], int low, int mid, int high)
+{
+    int i, j, k, temp[high - low + 1];
+    i = low;
+    k = 0;
+    j = mid + 1;
+    while(i <= mid && j <= high)
+    {
+        if(a[i] < a[j])
+        {
+            temp[k] = a[i];
+            k++;
+            i++;
+        }
+        else
+        {
+            temp[k] = a[j];
+            k++;
+            j++;
+        }
+    }
+    while(i <= mid)
+    {
+        temp[k] = a[i];
+        k++;
+        i++;
+    }
+    while(j <= high)
+    {
+        temp[k] = a[j];
+        k++;
+        j++;
+    }
+    for(i = low; i <= high; i++)
+        a[i] = temp[i - low];
+}
+
+void MergeSort(int a[], int low, int high)
+{
+    int mid;
+    if(low < high)
+    {
+        mid = (low + high) / 2;
+        MergeSort(a, low, mid);
+        MergeSort(a, mid + 1, high);
+        Merge(a, low, mid, high);
+    }
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        MergeSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 10, random 1–200 (type this) ---
+10
+1
+1 200
+*/
+
+/* --- Output · n = 10, random 1–200 · sample run ---
+ Enter How many Numbers: 10
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 200
+
+ The Numbers are:
+ 118 137 176 13 67 126 114 23 10 171
+ Sorted Numbers are:
+ 10 13 23 67 114 118 126 137 171 176
+ The time taken is 3.146000e-07 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [Floyd · lab program Int-2 · 2] -----
+   Implement All-Pairs Shortest Paths Problem using Floyd's algorithm.
+   Edges read from the figure: 1–2 (15), 1–3 (2), 1–4 (28), 1–5 (2), 2–3
+   (12), 2–4 (13), 2–5 (3), 3–4 (9)
+*/
+
+#include <stdio.h>
+#define INF 99999
+int main()
+{
+    int p[20][20], n, i, j, k;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &p[i][j]);
+            if(i != j && p[i][j] == 0)
+                p[i][j] = INF;
+        }
+    for(k = 1; k <= n; k++)
+        for(i = 1; i <= n; i++)
+            for(j = 1; j <= n; j++)
+                if(p[i][k] + p[k][j] < p[i][j])
+                    p[i][j] = p[i][k] + p[k][j];
+    printf("All-pairs shortest distances:\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            if(p[i][j] == INF)
+                printf("  INF");
+            else
+                printf("%5d", p[i][j]);
+        printf("\n");
+    }
+    return 0;
+}
+
+/* --- Input (type this) ---
+5
+ 0 15  2 28  2
+15  0 12 13  3
+ 2 12  0  9  0
+28 13  9  0  0
+ 2  3  0  0  0
+*/
+
+/* --- Output ---
+Enter number of vertices: 5
+Enter cost matrix (0 for no edge):
+ 0 15  2 28  2
+15  0 12 13  3
+ 2 12  0  9  0
+28 13  9  0  0
+ 2  3  0  0  0
+All-pairs shortest distances:
+    0    5    2   11    2
+    5    0    7   13    3
+    2    7    0    9    4
+   11   13    9    0   13
+    2    3    4   13    0
+*/
+
+/* Answer:
+   For example 1→2 = 5 (1-5-2), 1→4 = 11 (1-3-4), 3→5 = 4 (3-1-5), 2→3 = 7
+   (2-5-1-3).
+*/
+
+
+/* ============================== SET 23 ============================== */
+
+/* ----- Question 1  [N-Queens · lab program Int-2 · 4] -----
+   Implement N Queen's problem using Back Tracking.
+   Given: n = 8
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+int x[20], count = 0;
+
+int place(int k, int i)
+{
+    int j;
+    for(j = 1; j < k; j++)
+        if(x[j] == i || abs(x[j] - i) == abs(j - k))
+            return 0;
+    return 1;
+}
+
+void print_sol(int n)
+{
+    int i, j;
+    printf("\nSolution %d:\n", ++count);
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            printf(x[i] == j ? "Q " : "* ");
+        printf("\n");
+    }
+}
+
+void queen(int k, int n)
+{
+    int i;
+    for(i = 1; i <= n; i++)
+        if(place(k, i))
+        {
+            x[k] = i;
+            if(k == n)
+                print_sol(n);
+            else
+                queen(k + 1, n);
+        }
+}
+
+int main()
+{
+    int n;
+    printf("Enter number of queens: ");
+    scanf("%d", &n);
+    queen(1, n);
+    printf("\nTotal solutions = %d\n", count);
+    return 0;
+}
+
+/* --- Input (type this) ---
+8
+*/
+
+/* --- Output ---
+Enter number of queens: 8
+
+Solution 1:
+Q * * * * * * *
+* * * * Q * * *
+* * * * * * * Q
+* * * * * Q * *
+* * Q * * * * *
+* * * * * * Q *
+* Q * * * * * *
+* * * Q * * * *
+
+Solution 2:
+Q * * * * * * *
+* * * * * Q * *
+* * * * * * * Q
+* * Q * * * * *
+* * * * * * Q *
+* * * Q * * * *
+* Q * * * * * *
+* * * * Q * * *
+
+
+... (solutions 3 to 92 not shown) ...
+
+Total solutions = 92
+*/
+
+/* Answer:
+   92 solutions. Solution 1 puts the queens in columns 1 5 8 6 3 7 2 4 (row
+   1 to row 8).
+*/
+
+/* ----- Question 2  [Floyd · lab program Int-2 · 2] -----
+   Implement All-Pairs Shortest Paths Problem using Floyd's algorithm.
+   Edges read from the figure: 1–2 (8), 1–3 (4), 1–5 (11), 2–3 (5), 3–4 (7),
+   3–5 (6), 4–5 (7)
+*/
+
+#include <stdio.h>
+#define INF 99999
+int main()
+{
+    int p[20][20], n, i, j, k;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &p[i][j]);
+            if(i != j && p[i][j] == 0)
+                p[i][j] = INF;
+        }
+    for(k = 1; k <= n; k++)
+        for(i = 1; i <= n; i++)
+            for(j = 1; j <= n; j++)
+                if(p[i][k] + p[k][j] < p[i][j])
+                    p[i][j] = p[i][k] + p[k][j];
+    printf("All-pairs shortest distances:\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            if(p[i][j] == INF)
+                printf("  INF");
+            else
+                printf("%5d", p[i][j]);
+        printf("\n");
+    }
+    return 0;
+}
+
+/* --- Input (type this) ---
+5
+ 0  8  4  0 11
+ 8  0  5  0  0
+ 4  5  0  7  6
+ 0  0  7  0  7
+11  0  6  7  0
+*/
+
+/* --- Output ---
+Enter number of vertices: 5
+Enter cost matrix (0 for no edge):
+ 0  8  4  0 11
+ 8  0  5  0  0
+ 4  5  0  7  6
+ 0  0  7  0  7
+11  0  6  7  0
+All-pairs shortest distances:
+    0    8    4   11   10
+    8    0    5   12   11
+    4    5    0    7    6
+   11   12    7    0    7
+   10   11    6    7    0
+*/
+
+/* Answer:
+   For example 1→4 = 11 (1-3-4), 1→5 = 10 (1-3-5), 2→4 = 12 (2-3-4), 2→5 =
+   11 (2-3-5).
+*/
+
+
+/* ============================== SET 24 ============================== */
+
+/* ----- Question 1  [DFS · Connectivity · lab program Int-1 · 1a] -----
+   Check whether a given graph is connected or not using DFS method.
+   Graph-1 · Edges read from the figure: 1–2, 1–3, 1–4, 2–3, 2–5, 3–4, 3–5,
+   3–6, 4–6, 5–6
+   Graph-2 · Edges read from the figure: 1–2, 1–3, 1–4, 2–3, 3–4, 5–6
+*/
+
+#include <stdio.h>
+int a[20][20], reach[20], n;
+
+void dfs(int v)
+{
+    int i;
+    reach[v] = 1;
+    for(i = 1; i <= n; i++)
+    {
+        /* an edge in either direction joins v and i */
+        if((a[v][i] || a[i][v]) && !reach[i])
+        {
+            printf("\n %d->%d", v, i);
+            dfs(i);
+        }
+    }
+}
+
+int main()
+{
+    int i, j, count = 0;
+    printf("\n Enter number of vertices:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        reach[i] = 0;
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    }
+    dfs(1);
+    for(i = 1; i <= n; i++)
+        if(reach[i])
+            count++;
+    if(count == n)
+        printf("\n Graph is connected\n");
+    else
+        printf("\n Graph is NOT connected\n");
+    return 0;
+}
+
+/* --- Input · Graph-1 (type this) ---
+6
+0 1 1 1 0 0
+1 0 1 0 1 0
+1 1 0 1 1 1
+1 0 1 0 0 1
+0 1 1 0 0 1
+0 0 1 1 1 0
+*/
+
+/* --- Output · Graph-1 ---
+ Enter number of vertices:6
+
+ Enter the adjacency matrix:
+0 1 1 1 0 0
+1 0 1 0 1 0
+1 1 0 1 1 1
+1 0 1 0 0 1
+0 1 1 0 0 1
+0 0 1 1 1 0
+
+ 1->2
+ 2->3
+ 3->4
+ 4->6
+ 6->5
+ Graph is connected
+*/
+
+/* --- Input · Graph-2 (type this) ---
+6
+0 1 1 1 0 0
+1 0 1 0 0 0
+1 1 0 1 0 0
+1 0 1 0 0 0
+0 0 0 0 0 1
+0 0 0 0 1 0
+*/
+
+/* --- Output · Graph-2 ---
+ Enter number of vertices:6
+
+ Enter the adjacency matrix:
+0 1 1 1 0 0
+1 0 1 0 0 0
+1 1 0 1 0 0
+1 0 1 0 0 0
+0 0 0 0 0 1
+0 0 0 0 1 0
+
+ 1->2
+ 2->3
+ 3->4
+ Graph is NOT connected
+*/
+
+/* Answer:
+   Graph-1 is connected. Graph-2 is not connected: {1, 2, 3, 4} and {5, 6}
+   are separate.
+*/
+
+/* ----- Question 2  [TSP · Dynamic Programming · lab program Int-2 · 3] -----
+   Find the minimum cost for the following TSP problem using Dynamic
+   Programming.
+   Edges read from the figure: 1–2 (2), 1–5 (5), 2–3 (4), 2–5 (2), 3–4 (2),
+   3–5 (5), 4–5 (5)
+   Note: Pairs with no edge (1–3, 1–4, 2–4) are entered as 0.
+*/
+
+#include <stdio.h>
+#define MAX 12
+#define INF 99999
+int cost[MAX][MAX], dp[1 << MAX][MAX], n;
+
+int tsp(int mask, int pos)
+{
+    int city, ans = INF, value;
+    if(mask == (1 << n) - 1)
+        return cost[pos][0];
+    if(dp[mask][pos] != -1)
+        return dp[mask][pos];
+    for(city = 0; city < n; city++)
+        if(!(mask & (1 << city)))
+        {
+            value = cost[pos][city] + tsp(mask | (1 << city), city);
+            if(value < ans)
+                ans = value;
+        }
+    return dp[mask][pos] = ans;
+}
+
+int main()
+{
+    int i, j, mask, pos, city, best;
+    printf("Enter number of cities: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 0; i < n; i++)
+        for(j = 0; j < n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(i != j && cost[i][j] == 0)
+                cost[i][j] = INF;
+        }
+    for(mask = 0; mask < (1 << n); mask++)
+        for(i = 0; i < n; i++)
+            dp[mask][i] = -1;
+    best = tsp(1, 0);
+    /* follow the stored answers to print the tour */
+    printf("Minimum tour: 1");
+    mask = 1;
+    pos = 0;
+    for(i = 1; i < n; i++)
+    {
+        for(city = 0; city < n; city++)
+            if(!(mask & (1 << city)) &&
+               cost[pos][city] + tsp(mask | (1 << city), city) == tsp(mask, pos))
+                break;
+        printf(" -> %d", city + 1);
+        mask = mask | (1 << city);
+        pos = city;
+    }
+    printf(" -> 1\nMinimum tour cost = %d\n", best);
+    return 0;
+}
+
+/* --- Input (type this) ---
+5
+0 2 0 0 5
+2 0 4 0 2
+0 4 0 2 5
+0 0 2 0 5
+5 2 5 5 0
+*/
+
+/* --- Output ---
+Enter number of cities: 5
+Enter cost matrix (0 for no edge):
+0 2 0 0 5
+2 0 4 0 2
+0 4 0 2 5
+0 0 2 0 5
+5 2 5 5 0
+Minimum tour: 1 -> 2 -> 3 -> 4 -> 5 -> 1
+Minimum tour cost = 18
+*/
+
+/* Answer:
+   Minimum tour cost 18: 1 → 2 → 3 → 4 → 5 → 1 (the only tour this graph
+   has).
+*/
+
+
+/* ============================== SET 25 ============================== */
+
+/* ----- Question 1  [Hamiltonian Cycle · lab program Int-2 · 6] -----
+   Obtain the Hamiltonian Cycle for the following graph.
+   Edges read from the figure: 1→2, 2→3, 2→4, 2→6, 3→4, 6→4, 4→5, 7→6
+   Directed edges: row = from, column = to.
+*/
+
+#include <stdio.h>
+#define MAX 20
+int a[MAX][MAX], path[MAX], n;
+
+int safe(int vertex, int pos)
+{
+    int i;
+    if(!a[path[pos - 1]][vertex])
+        return 0;
+    for(i = 1; i < pos; i++)
+        if(path[i] == vertex)
+            return 0;
+    return 1;
+}
+
+int hamiltonian(int pos)
+{
+    int vertex;
+    if(pos > n)
+        return a[path[n]][path[1]] != 0;
+    for(vertex = 2; vertex <= n; vertex++)
+        if(safe(vertex, pos))
+        {
+            path[pos] = vertex;
+            if(hamiltonian(pos + 1))
+                return 1;
+            path[pos] = 0;
+        }
+    return 0;
+}
+
+int main()
+{
+    int i, j;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    path[1] = 1;
+    if(hamiltonian(2))
+    {
+        printf("Hamiltonian cycle: ");
+        for(i = 1; i <= n; i++)
+            printf("%d ", path[i]);
+        printf("%d\n", path[1]);
+    }
+    else
+        printf("No Hamiltonian cycle\n");
+    return 0;
+}
+
+/* --- Input (type this) ---
+7
+0 1 0 0 0 0 0
+0 0 1 1 0 1 0
+0 0 0 1 0 0 0
+0 0 0 0 1 0 0
+0 0 0 0 0 0 0
+0 0 0 1 0 0 0
+0 0 0 0 0 1 0
+*/
+
+/* --- Output ---
+Enter number of vertices: 7
+Enter adjacency matrix:
+0 1 0 0 0 0 0
+0 0 1 1 0 1 0
+0 0 0 1 0 0 0
+0 0 0 0 1 0 0
+0 0 0 0 0 0 0
+0 0 0 1 0 0 0
+0 0 0 0 0 1 0
+No Hamiltonian cycle
+*/
+
+/* Answer:
+   No Hamiltonian cycle: nothing enters 1 and nothing leaves 5. Even
+   ignoring the arrows, 1, 5 and 7 have only one edge each.
+*/
+
+/* ----- Question 2  [Floyd · lab program Int-2 · 2] -----
+   Implement All-Pairs Shortest Paths Problem using Floyd's algorithm.
+   Edges read from the figure: 1–2 (8), 1–3 (4), 1–5 (11), 2–3 (5), 3–4 (7),
+   3–5 (6), 4–5 (7)
+   Note: Same graph as Set 23.
+*/
+
+#include <stdio.h>
+#define INF 99999
+int main()
+{
+    int p[20][20], n, i, j, k;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+        {
+            scanf("%d", &p[i][j]);
+            if(i != j && p[i][j] == 0)
+                p[i][j] = INF;
+        }
+    for(k = 1; k <= n; k++)
+        for(i = 1; i <= n; i++)
+            for(j = 1; j <= n; j++)
+                if(p[i][k] + p[k][j] < p[i][j])
+                    p[i][j] = p[i][k] + p[k][j];
+    printf("All-pairs shortest distances:\n");
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            if(p[i][j] == INF)
+                printf("  INF");
+            else
+                printf("%5d", p[i][j]);
+        printf("\n");
+    }
+    return 0;
+}
+
+/* --- Input (type this) ---
+5
+ 0  8  4  0 11
+ 8  0  5  0  0
+ 4  5  0  7  6
+ 0  0  7  0  7
+11  0  6  7  0
+*/
+
+/* --- Output ---
+Enter number of vertices: 5
+Enter cost matrix (0 for no edge):
+ 0  8  4  0 11
+ 8  0  5  0  0
+ 4  5  0  7  6
+ 0  0  7  0  7
+11  0  6  7  0
+All-pairs shortest distances:
+    0    8    4   11   10
+    8    0    5   12   11
+    4    5    0    7    6
+   11   12    7    0    7
+   10   11    6    7    0
+*/
+
+/* Answer:
+   Same graph and answer as Set 23 Q2: 1→4 = 11 (1-3-4), 1→5 = 10 (1-3-5),
+   2→4 = 12 (2-3-4).
+*/
+
+
+/* ============================== SET 26 ============================== */
+
+/* ----- Question 1  [Quick Sort · lab program Int-1 · 2b] -----
+   Sort a given set of elements using the Quicksort method and determine the
+   time required to sort the elements. Repeat the experiment for different
+   values of n, the number of elements in the list to be sorted. The
+   elements can be read from a file or can be generated using the random
+   number generator.
+   Given: Sort any 9 random numbers between 1–1000
+   Note: Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Exch(int *p, int *q)
+{
+    int temp = *p;
+    *p = *q;
+    *q = temp;
+}
+
+int partition(int a[], int low, int high)
+{
+    int key = low;
+    int i = low + 1;
+    int j = high;
+    while(i <= j)
+    {
+        while(i <= high && a[i] <= a[key])
+            i = i + 1;
+        while(a[j] > a[key])
+            j = j - 1;
+        if(i < j)
+            Exch(&a[i], &a[j]);
+    }
+    Exch(&a[j], &a[key]);
+    return j;
+}
+
+void QuickSort(int a[], int low, int high)
+{
+    int j;
+    if(low >= high)
+        return;
+    j = partition(a, low, high);
+    QuickSort(a, low, j - 1);
+    QuickSort(a, j + 1, high);
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        QuickSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 9, random 1–1000 (type this) ---
+9
+1
+1 1000
+*/
+
+/* --- Output · n = 9, random 1–1000 · sample run ---
+ Enter How many Numbers: 9
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 1000
+
+ The Numbers are:
+ 759 35 124 379 135 686 885 414 385
+ Sorted Numbers are:
+ 35 124 135 379 385 414 686 759 885
+ The time taken is 1.351000e-07 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [0/1 Knapsack · DP · lab program Int-1 · 3c] -----
+   Implement 0/1 Knapsack problem using Dynamic Programming.
+   Given: n = 4, m = 40, (p1–p4) = {60, 100, 120, 50}, (w1–w4) = {10, 20,
+   30, 40}
+*/
+
+#include <stdio.h>
+int w[10], p[10], v[10][100], n, i, j, cap, x[10] = {0};
+
+int max(int i, int j)
+{
+    return ((i > j) ? i : j);
+}
+
+int knap(int i, int j)
+{
+    int value;
+    if(v[i][j] < 0)
+    {
+        if(j < w[i])
+            value = knap(i - 1, j);
+        else
+            value = max(knap(i - 1, j), p[i] + knap(i - 1, j - w[i]));
+        v[i][j] = value;
+    }
+    return(v[i][j]);
+}
+
+int main()
+{
+    int profit;
+    printf("\nEnter the number of items: ");
+    scanf("%d", &n);
+    printf("Enter the profit and weight of each item\n");
+    for(i = 1; i <= n; i++)
+    {
+        printf("Item %d (profit weight): ", i);
+        scanf("%d%d", &p[i], &w[i]);
+    }
+    printf("Enter the capacity: ");
+    scanf("%d", &cap);
+    for(i = 0; i <= n; i++)
+        for(j = 0; j <= cap; j++)
+        {
+            if((i == 0) || (j == 0))
+                v[i][j] = 0;
+            else
+                v[i][j] = -1;
+        }
+    profit = knap(n, cap);
+    i = n;
+    j = cap;
+    while(j != 0 && i != 0)
+    {
+        if(v[i][j] != v[i - 1][j])
+        {
+            x[i] = 1;
+            j = j - w[i];
+        }
+        i--;
+    }
+    printf("\nItems included are\nItem\tWeight\tProfit\n");
+    for(i = 1; i <= n; i++)
+        if(x[i])
+            printf("%d\t%d\t%d\n", i, w[i], p[i]);
+    printf("Total profit = %d\n", profit);
+    return 0;
+}
+
+/* --- Input (type this) ---
+4
+60 10
+100 20
+120 30
+50 40
+40
+*/
+
+/* --- Output ---
+Enter the number of items: 4
+Enter the profit and weight of each item
+Item 1 (profit weight): 60 10
+Item 2 (profit weight): 100 20
+Item 3 (profit weight): 120 30
+Item 4 (profit weight): 50 40
+Enter the capacity: 40
+
+Items included are
+Item    Weight  Profit
+1       10      60
+3       30      120
+Total profit = 180
+*/
+
+/* Answer:
+   Total profit 180: items 1 and 3 (weight 10 + 30 = 40).
+*/
+
+
+/* ============================== SET 27 ============================== */
+
+/* ----- Question 1  [Merge Sort · lab program Int-1 · 2a] -----
+   Implement Merge Sort algorithm to sort a given set of elements and
+   determine the time required to sort the elements. Repeat the experiment
+   for different values of n, the number of elements in the list to be
+   sorted. The elements can be read from a file or can be generated using
+   the random number generator or can be read from the user.
+   Note: Run it again with other values of n (up to 99) and compare the
+   times. Random numbers and times change on every run.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+void Merge(int a[], int low, int mid, int high)
+{
+    int i, j, k, temp[high - low + 1];
+    i = low;
+    k = 0;
+    j = mid + 1;
+    while(i <= mid && j <= high)
+    {
+        if(a[i] < a[j])
+        {
+            temp[k] = a[i];
+            k++;
+            i++;
+        }
+        else
+        {
+            temp[k] = a[j];
+            k++;
+            j++;
+        }
+    }
+    while(i <= mid)
+    {
+        temp[k] = a[i];
+        k++;
+        i++;
+    }
+    while(j <= high)
+    {
+        temp[k] = a[j];
+        k++;
+        j++;
+    }
+    for(i = low; i <= high; i++)
+        a[i] = temp[i - low];
+}
+
+void MergeSort(int a[], int low, int high)
+{
+    int mid;
+    if(low < high)
+    {
+        mid = (low + high) / 2;
+        MergeSort(a, low, mid);
+        MergeSort(a, mid + 1, high);
+        Merge(a, low, mid, high);
+    }
+}
+
+int main()
+{
+    int n, a[100], b[100], k, r, ch, lo, hi;
+    clock_t st, et;
+    double ts;
+    printf("\n Enter How many Numbers: ");
+    scanf("%d", &n);
+    printf(" 1. Random numbers  2. Enter numbers\n Enter choice: ");
+    scanf("%d", &ch);
+    if(ch == 1)
+    {
+        printf(" Enter range (min max): ");
+        scanf("%d%d", &lo, &hi);
+        srand(time(NULL));
+        for(k = 1; k <= n; k++)
+            a[k] = rand() % (hi - lo + 1) + lo;
+    }
+    else
+    {
+        printf(" Enter %d numbers: ", n);
+        for(k = 1; k <= n; k++)
+            scanf("%d", &a[k]);
+    }
+    printf("\n The Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", a[k]);
+    st = clock();
+    for(r = 0; r < 10000; r++)
+    {
+        for(k = 1; k <= n; k++)
+            b[k] = a[k];
+        MergeSort(b, 1, n);
+    }
+    et = clock();
+    ts = (double)(et - st) / CLOCKS_PER_SEC / 10000;
+    printf("\n Sorted Numbers are:\n ");
+    for(k = 1; k <= n; k++)
+        printf("%d ", b[k]);
+    printf("\n The time taken is %e sec\n", ts);
+    return 0;
+}
+
+/* --- Input · n = 10, random 1–100 (type this) ---
+10
+1
+1 100
+*/
+
+/* --- Output · n = 10, random 1–100 · sample run ---
+ Enter How many Numbers: 10
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 59 35 24 79 35 86 85 14 85 24
+ Sorted Numbers are:
+ 14 24 24 35 35 59 79 85 85 86
+ The time taken is 4.040000e-07 sec
+*/
+
+/* --- Input · n = 30, random 1–100 (type this) ---
+30
+1
+1 100
+*/
+
+/* --- Output · n = 30, random 1–100 · sample run ---
+ Enter How many Numbers: 30
+ 1. Random numbers  2. Enter numbers
+ Enter choice: 1
+ Enter range (min max): 1 100
+
+ The Numbers are:
+ 59 35 24 79 35 86 85 14 85 24 67 41 55 51 82 69 42 74 87 58 24 29 93 44 72 20 42 75 30 66
+ Sorted Numbers are:
+ 14 20 24 24 24 29 30 35 35 41 42 42 44 51 55 58 59 66 67 69 72 74 75 79 82 85 85 86 87 93
+ The time taken is 8.370000e-07 sec
+*/
+
+/* Answer:
+   The numbers are printed in increasing order with the average time for one
+   sort.
+*/
+
+/* ----- Question 2  [0/1 Knapsack · DP · lab program Int-1 · 3c] -----
+   Implement 0/1 Knapsack problem using Dynamic Programming.
+   Given: n = 4, m = 8, (p1–p4) = {1, 2, 5, 6}, (w1–w4) = {2, 3, 4, 5}
+*/
+
+#include <stdio.h>
+int w[10], p[10], v[10][100], n, i, j, cap, x[10] = {0};
+
+int max(int i, int j)
+{
+    return ((i > j) ? i : j);
+}
+
+int knap(int i, int j)
+{
+    int value;
+    if(v[i][j] < 0)
+    {
+        if(j < w[i])
+            value = knap(i - 1, j);
+        else
+            value = max(knap(i - 1, j), p[i] + knap(i - 1, j - w[i]));
+        v[i][j] = value;
+    }
+    return(v[i][j]);
+}
+
+int main()
+{
+    int profit;
+    printf("\nEnter the number of items: ");
+    scanf("%d", &n);
+    printf("Enter the profit and weight of each item\n");
+    for(i = 1; i <= n; i++)
+    {
+        printf("Item %d (profit weight): ", i);
+        scanf("%d%d", &p[i], &w[i]);
+    }
+    printf("Enter the capacity: ");
+    scanf("%d", &cap);
+    for(i = 0; i <= n; i++)
+        for(j = 0; j <= cap; j++)
+        {
+            if((i == 0) || (j == 0))
+                v[i][j] = 0;
+            else
+                v[i][j] = -1;
+        }
+    profit = knap(n, cap);
+    i = n;
+    j = cap;
+    while(j != 0 && i != 0)
+    {
+        if(v[i][j] != v[i - 1][j])
+        {
+            x[i] = 1;
+            j = j - w[i];
+        }
+        i--;
+    }
+    printf("\nItems included are\nItem\tWeight\tProfit\n");
+    for(i = 1; i <= n; i++)
+        if(x[i])
+            printf("%d\t%d\t%d\n", i, w[i], p[i]);
+    printf("Total profit = %d\n", profit);
+    return 0;
+}
+
+/* --- Input (type this) ---
+4
+1 2
+2 3
+5 4
+6 5
+8
+*/
+
+/* --- Output ---
+Enter the number of items: 4
+Enter the profit and weight of each item
+Item 1 (profit weight): 1 2
+Item 2 (profit weight): 2 3
+Item 3 (profit weight): 5 4
+Item 4 (profit weight): 6 5
+Enter the capacity: 8
+
+Items included are
+Item    Weight  Profit
+2       3       2
+4       5       6
+Total profit = 8
+*/
+
+/* Answer:
+   Total profit 8: items 2 and 4 (weight 3 + 5 = 8).
+*/
+
+
+/* ============================== SET 28 ============================== */
+
+/* ----- Question 1  [N-Queens · lab program Int-2 · 4] -----
+   Implement N Queen's problem using Back Tracking.
+   Given: n = 6
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+int x[20], count = 0;
+
+int place(int k, int i)
+{
+    int j;
+    for(j = 1; j < k; j++)
+        if(x[j] == i || abs(x[j] - i) == abs(j - k))
+            return 0;
+    return 1;
+}
+
+void print_sol(int n)
+{
+    int i, j;
+    printf("\nSolution %d:\n", ++count);
+    for(i = 1; i <= n; i++)
+    {
+        for(j = 1; j <= n; j++)
+            printf(x[i] == j ? "Q " : "* ");
+        printf("\n");
+    }
+}
+
+void queen(int k, int n)
+{
+    int i;
+    for(i = 1; i <= n; i++)
+        if(place(k, i))
+        {
+            x[k] = i;
+            if(k == n)
+                print_sol(n);
+            else
+                queen(k + 1, n);
+        }
+}
+
+int main()
+{
+    int n;
+    printf("Enter number of queens: ");
+    scanf("%d", &n);
+    queen(1, n);
+    printf("\nTotal solutions = %d\n", count);
+    return 0;
+}
+
+/* --- Input (type this) ---
+6
+*/
+
+/* --- Output ---
+Enter number of queens: 6
+
+Solution 1:
+* Q * * * *
+* * * Q * *
+* * * * * Q
+Q * * * * *
+* * Q * * *
+* * * * Q *
+
+Solution 2:
+* * Q * * *
+* * * * * Q
+* Q * * * *
+* * * * Q *
+Q * * * * *
+* * * Q * *
+
+Solution 3:
+* * * Q * *
+Q * * * * *
+* * * * Q *
+* Q * * * *
+* * * * * Q
+* * Q * * *
+
+Solution 4:
+* * * * Q *
+* * Q * * *
+Q * * * * *
+* * * * * Q
+* * * Q * *
+* Q * * * *
+
+Total solutions = 4
+*/
+
+/* Answer:
+   4 solutions. Solution 1 puts the queens in columns 2 4 6 1 3 5 (row 1 to
+   row 6).
+*/
+
+/* ----- Question 2  [0/1 Knapsack · DP · lab program Int-1 · 3c] -----
+   Implement 0/1 Knapsack problem using Dynamic Programming.
+   Given: n = 5, m = 60, (p1–p5) = {30, 40, 45, 77, 90}, (w1–w5) = {5, 10,
+   15, 22, 25}
+*/
+
+#include <stdio.h>
+int w[10], p[10], v[10][100], n, i, j, cap, x[10] = {0};
+
+int max(int i, int j)
+{
+    return ((i > j) ? i : j);
+}
+
+int knap(int i, int j)
+{
+    int value;
+    if(v[i][j] < 0)
+    {
+        if(j < w[i])
+            value = knap(i - 1, j);
+        else
+            value = max(knap(i - 1, j), p[i] + knap(i - 1, j - w[i]));
+        v[i][j] = value;
+    }
+    return(v[i][j]);
+}
+
+int main()
+{
+    int profit;
+    printf("\nEnter the number of items: ");
+    scanf("%d", &n);
+    printf("Enter the profit and weight of each item\n");
+    for(i = 1; i <= n; i++)
+    {
+        printf("Item %d (profit weight): ", i);
+        scanf("%d%d", &p[i], &w[i]);
+    }
+    printf("Enter the capacity: ");
+    scanf("%d", &cap);
+    for(i = 0; i <= n; i++)
+        for(j = 0; j <= cap; j++)
+        {
+            if((i == 0) || (j == 0))
+                v[i][j] = 0;
+            else
+                v[i][j] = -1;
+        }
+    profit = knap(n, cap);
+    i = n;
+    j = cap;
+    while(j != 0 && i != 0)
+    {
+        if(v[i][j] != v[i - 1][j])
+        {
+            x[i] = 1;
+            j = j - w[i];
+        }
+        i--;
+    }
+    printf("\nItems included are\nItem\tWeight\tProfit\n");
+    for(i = 1; i <= n; i++)
+        if(x[i])
+            printf("%d\t%d\t%d\n", i, w[i], p[i]);
+    printf("Total profit = %d\n", profit);
+    return 0;
+}
+
+/* --- Input (type this) ---
+5
+30 5
+40 10
+45 15
+77 22
+90 25
+60
+*/
+
+/* --- Output ---
+Enter the number of items: 5
+Enter the profit and weight of each item
+Item 1 (profit weight): 30 5
+Item 2 (profit weight): 40 10
+Item 3 (profit weight): 45 15
+Item 4 (profit weight): 77 22
+Item 5 (profit weight): 90 25
+Enter the capacity: 60
+
+Items included are
+Item    Weight  Profit
+2       10      40
+4       22      77
+5       25      90
+Total profit = 207
+*/
+
+/* Answer:
+   Total profit 207: items 2, 4 and 5 (weight 10 + 22 + 25 = 57).
+*/
+
+
+/* ============================== SET 29 ============================== */
+
+/* ----- Question 1  [TSP · Dynamic Programming · lab program Int-2 · 3] -----
+   Solve TSP using Dynamic Programming approach for the following graph.
+   Edges read from the figure: A–B (20), A–C (42), A–D (35), B–C (30), B–D
+   (34), C–D (12) · Typed as A = 1, B = 2, C = 3, D = 4
+*/
+
+#include <stdio.h>
+#define MAX 12
+#define INF 99999
+int cost[MAX][MAX], dp[1 << MAX][MAX], n;
+
+int tsp(int mask, int pos)
+{
+    int city, ans = INF, value;
+    if(mask == (1 << n) - 1)
+        return cost[pos][0];
+    if(dp[mask][pos] != -1)
+        return dp[mask][pos];
+    for(city = 0; city < n; city++)
+        if(!(mask & (1 << city)))
+        {
+            value = cost[pos][city] + tsp(mask | (1 << city), city);
+            if(value < ans)
+                ans = value;
+        }
+    return dp[mask][pos] = ans;
+}
+
+int main()
+{
+    int i, j, mask, pos, city, best;
+    printf("Enter number of cities: ");
+    scanf("%d", &n);
+    printf("Enter cost matrix (0 for no edge):\n");
+    for(i = 0; i < n; i++)
+        for(j = 0; j < n; j++)
+        {
+            scanf("%d", &cost[i][j]);
+            if(i != j && cost[i][j] == 0)
+                cost[i][j] = INF;
+        }
+    for(mask = 0; mask < (1 << n); mask++)
+        for(i = 0; i < n; i++)
+            dp[mask][i] = -1;
+    best = tsp(1, 0);
+    /* follow the stored answers to print the tour */
+    printf("Minimum tour: 1");
+    mask = 1;
+    pos = 0;
+    for(i = 1; i < n; i++)
+    {
+        for(city = 0; city < n; city++)
+            if(!(mask & (1 << city)) &&
+               cost[pos][city] + tsp(mask | (1 << city), city) == tsp(mask, pos))
+                break;
+        printf(" -> %d", city + 1);
+        mask = mask | (1 << city);
+        pos = city;
+    }
+    printf(" -> 1\nMinimum tour cost = %d\n", best);
+    return 0;
+}
+
+/* --- Input (type this) ---
+4
+ 0 20 42 35
+20  0 30 34
+42 30  0 12
+35 34 12  0
+*/
+
+/* --- Output ---
+Enter number of cities: 4
+Enter cost matrix (0 for no edge):
+ 0 20 42 35
+20  0 30 34
+42 30  0 12
+35 34 12  0
+Minimum tour: 1 -> 2 -> 3 -> 4 -> 1
+Minimum tour cost = 97
+*/
+
+/* Answer:
+   Minimum tour cost 97: A → B → C → D → A.
+*/
+
+/* ----- Question 2  [0/1 Knapsack · DP · lab program Int-1 · 3c] -----
+   Implement 0/1 Knapsack problem using Dynamic Programming.
+   Given: n = 4, m = 5, (p1–p4) = {3, 4, 5, 6}, (w1–w4) = {2, 3, 4, 5}
+*/
+
+#include <stdio.h>
+int w[10], p[10], v[10][100], n, i, j, cap, x[10] = {0};
+
+int max(int i, int j)
+{
+    return ((i > j) ? i : j);
+}
+
+int knap(int i, int j)
+{
+    int value;
+    if(v[i][j] < 0)
+    {
+        if(j < w[i])
+            value = knap(i - 1, j);
+        else
+            value = max(knap(i - 1, j), p[i] + knap(i - 1, j - w[i]));
+        v[i][j] = value;
+    }
+    return(v[i][j]);
+}
+
+int main()
+{
+    int profit;
+    printf("\nEnter the number of items: ");
+    scanf("%d", &n);
+    printf("Enter the profit and weight of each item\n");
+    for(i = 1; i <= n; i++)
+    {
+        printf("Item %d (profit weight): ", i);
+        scanf("%d%d", &p[i], &w[i]);
+    }
+    printf("Enter the capacity: ");
+    scanf("%d", &cap);
+    for(i = 0; i <= n; i++)
+        for(j = 0; j <= cap; j++)
+        {
+            if((i == 0) || (j == 0))
+                v[i][j] = 0;
+            else
+                v[i][j] = -1;
+        }
+    profit = knap(n, cap);
+    i = n;
+    j = cap;
+    while(j != 0 && i != 0)
+    {
+        if(v[i][j] != v[i - 1][j])
+        {
+            x[i] = 1;
+            j = j - w[i];
+        }
+        i--;
+    }
+    printf("\nItems included are\nItem\tWeight\tProfit\n");
+    for(i = 1; i <= n; i++)
+        if(x[i])
+            printf("%d\t%d\t%d\n", i, w[i], p[i]);
+    printf("Total profit = %d\n", profit);
+    return 0;
+}
+
+/* --- Input (type this) ---
+4
+3 2
+4 3
+5 4
+6 5
+5
+*/
+
+/* --- Output ---
+Enter the number of items: 4
+Enter the profit and weight of each item
+Item 1 (profit weight): 3 2
+Item 2 (profit weight): 4 3
+Item 3 (profit weight): 5 4
+Item 4 (profit weight): 6 5
+Enter the capacity: 5
+
+Items included are
+Item    Weight  Profit
+1       2       3
+2       3       4
+Total profit = 7
+*/
+
+/* Answer:
+   Total profit 7: items 1 and 2 (weight 2 + 3 = 5).
+*/
+
+
+/* ============================== SET 30 ============================== */
+
+/* ----- Question 1  [DFS · Connectivity · lab program Int-1 · 1a] -----
+   Check whether a given graph is connected or not using DFS method.
+   Graph-1 · Edges read from the figure: 1–2, 1–3, 2–4, 3–4, 4–5, 5–6, 5–8,
+   6–7, 7–8
+   Graph-2 · Edges read from the figure: 0→1, 0→2, 1→2, 2→0 · Typed as 0 =
+   1, 1 = 2, 2 = 3, 3 = 4
+   Directed edges: row = from, column = to.
+*/
+
+#include <stdio.h>
+int a[20][20], reach[20], n;
+
+void dfs(int v)
+{
+    int i;
+    reach[v] = 1;
+    for(i = 1; i <= n; i++)
+    {
+        /* an edge in either direction joins v and i */
+        if((a[v][i] || a[i][v]) && !reach[i])
+        {
+            printf("\n %d->%d", v, i);
+            dfs(i);
+        }
+    }
+}
+
+int main()
+{
+    int i, j, count = 0;
+    printf("\n Enter number of vertices:");
+    scanf("%d", &n);
+    printf("\n Enter the adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+    {
+        reach[i] = 0;
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    }
+    dfs(1);
+    for(i = 1; i <= n; i++)
+        if(reach[i])
+            count++;
+    if(count == n)
+        printf("\n Graph is connected\n");
+    else
+        printf("\n Graph is NOT connected\n");
+    return 0;
+}
+
+/* --- Input · Graph-1 (type this) ---
+8
+0 1 1 0 0 0 0 0
+1 0 0 1 0 0 0 0
+1 0 0 1 0 0 0 0
+0 1 1 0 1 0 0 0
+0 0 0 1 0 1 0 1
+0 0 0 0 1 0 1 0
+0 0 0 0 0 1 0 1
+0 0 0 0 1 0 1 0
+*/
+
+/* --- Output · Graph-1 ---
+ Enter number of vertices:8
+
+ Enter the adjacency matrix:
+0 1 1 0 0 0 0 0
+1 0 0 1 0 0 0 0
+1 0 0 1 0 0 0 0
+0 1 1 0 1 0 0 0
+0 0 0 1 0 1 0 1
+0 0 0 0 1 0 1 0
+0 0 0 0 0 1 0 1
+0 0 0 0 1 0 1 0
+
+ 1->2
+ 2->4
+ 4->3
+ 4->5
+ 5->6
+ 6->7
+ 7->8
+ Graph is connected
+*/
+
+/* --- Input · Graph-2 (type this) ---
+4
+0 1 1 0
+0 0 1 0
+1 0 0 0
+0 0 0 0
+*/
+
+/* --- Output · Graph-2 ---
+ Enter number of vertices:4
+
+ Enter the adjacency matrix:
+0 1 1 0
+0 0 1 0
+1 0 0 0
+0 0 0 0
+
+ 1->2
+ 2->3
+ Graph is NOT connected
+*/
+
+/* Answer:
+   Graph-1 is connected. Graph-2 is not connected: vertex 3 has no edges.
+*/
+
+/* ----- Question 2  [M-Colouring · lab program Int-2 · 5] -----
+   Implement Graph Colouring problem for the following graph.
+   Edges read from the figure: 0–3, 1–3, 2–3, 3–4, 4–5 · Typed as 0 = 1, 1 =
+   2, 2 = 3, 3 = 4, 4 = 5, 5 = 6
+*/
+
+#include <stdio.h>
+#define MAX 20
+int a[MAX][MAX], color[MAX], n, m, count = 0;
+
+int safe(int vertex, int c)
+{
+    int i;
+    for(i = 1; i <= n; i++)
+        if(a[vertex][i] && color[i] == c)
+            return 0;
+    return 1;
+}
+
+void coloring(int vertex)
+{
+    int c, i;
+    if(vertex > n)
+    {
+        printf("Solution %d: ", ++count);
+        for(i = 1; i <= n; i++)
+            printf("%d ", color[i]);
+        printf("\n");
+        return;
+    }
+    for(c = 1; c <= m; c++)
+        if(safe(vertex, c))
+        {
+            color[vertex] = c;
+            coloring(vertex + 1);
+            color[vertex] = 0;
+        }
+}
+
+int main()
+{
+    int i, j;
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+    printf("Enter adjacency matrix:\n");
+    for(i = 1; i <= n; i++)
+        for(j = 1; j <= n; j++)
+            scanf("%d", &a[i][j]);
+    printf("Enter number of colours: ");
+    scanf("%d", &m);
+    coloring(1);
+    if(count == 0)
+        printf("No colouring possible with %d colours\n", m);
+    else
+        printf("Total solutions = %d\n", count);
+    return 0;
+}
+
+/* --- Input · m = 2 (type this) ---
+6
+0 0 0 1 0 0
+0 0 0 1 0 0
+0 0 0 1 0 0
+1 1 1 0 1 0
+0 0 0 1 0 1
+0 0 0 0 1 0
+2
+*/
+
+/* --- Output · m = 2 ---
+Enter number of vertices: 6
+Enter adjacency matrix:
+0 0 0 1 0 0
+0 0 0 1 0 0
+0 0 0 1 0 0
+1 1 1 0 1 0
+0 0 0 1 0 1
+0 0 0 0 1 0
+Enter number of colours: 2
+Solution 1: 1 1 1 2 1 2
+Solution 2: 2 2 2 1 2 1
+Total solutions = 2
+*/
+
+/* Answer:
+   2 colours are enough: 3 and 5 get one colour, 0, 1, 2 and 4 the other
+   (printed 1 1 1 2 1 2).
+*/
+
