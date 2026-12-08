@@ -65,48 +65,45 @@ void quickSort(int a[], int lo, int hi) {
     a[lo] = a[j]; a[j] = key;
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
-int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter %d numbers: &quot;, n);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%d&quot;, &amp;a[i]);
-    t = clock();
+void run(int a[], int n, int desc) {
+    int i, r; double t = clock();
     for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
-    printf(&quot;Increasing: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
-    printf(&quot;\nDecreasing: &quot;);
-    for (i = n - 1; i &gt;= 0; i--) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; n; i++)
+        printf(&quot;%d &quot;, desc ? a[n - 1 - i] : a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
+}
+int main() {
+    int a[7] = {1, 9, 20, 39, 45, 63, 90};
+    int b[9] = {34, 89, 12, 56, 7, 43, 99, 67, 87};
+    printf(&quot;Input 1 (decreasing): &quot;); run(a, 7, 1);
+    printf(&quot;Input 2 (increasing): &quot;); run(b, 9, 0);
     return 0;
 }</pre></div></div></div><div class="qq" id="s1-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement Knapsack problem using Greedy Method.</p><p class="ds">Input: n = 7, m = 15, (p1–p7) = {10, 5, 15, 7, 6, 18, 3}, (w1–w7) = {2, 3, 5, 7, 1, 4, 1}</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="1">Copy</button></div><div class="code"><pre id="c1">#include &lt;stdio.h&gt;
+#define N 7
 int main() {
-    int n, i, k;
-    float p[20], w[20], r[20], x[20] = {0};
-    float cap, profit = 0;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;w[i]);
-    for (i = 0; i &lt; n; i++) r[i] = p[i] / w[i];
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%f&quot;, &amp;cap);
+    float p[N] = {10, 5, 15, 7, 6, 18, 3};
+    float w[N] = {2, 3, 5, 7, 1, 4, 1};
+    float r[N], x[N] = {0}, cap = 15, profit = 0;
+    int i, k;
+    for (i = 0; i &lt; N; i++) r[i] = p[i] / w[i];
     while (cap &gt; 0) {
         k = -1;          /* best p/w not taken yet */
-        for (i = 0; i &lt; n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!x[i] &amp;&amp; (k &lt; 0 || r[i] &gt; r[k])) k = i;
         if (k &lt; 0) break;
         x[k] = w[k] &lt;= cap ? 1 : cap / w[k];
         profit += x[k] * p[k];
         cap = x[k] &lt; 1 ? 0 : cap - w[k];
     }
-    for (i = 0; i &lt; n; i++)
+    for (i = 0; i &lt; N; i++)
         printf(&quot;x%d = %.2f\n&quot;, i + 1, x[i]);
     printf(&quot;Maximum profit = %.2f\n&quot;, profit);
     return 0;
 }</pre></div></div></div></section><section id="s2"><div class="head"><h2>Set 2</h2></div><div class="qq" id="s2-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement Merge Sort algorithm to sort a given set of elements and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="2">Copy</button></div><div class="code"><pre id="c2">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -122,42 +119,40 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s2-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement Knapsack problem using Dynamic Programming Method.</p><p class="ds">Input: n = 5, m = 6, (p1–p5) = {25, 20, 15, 40, 50}, (w1–w5) = {3, 2, 1, 4, 5}</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="3">Copy</button></div><div class="code"><pre id="c3">#include &lt;stdio.h&gt;
+#define N 5
+#define M 6
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {25, 20, 15, 40, 50};
+    int w[N] = {3, 2, 1, 4, 5};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }</pre></div></div></div></section><section id="s3"><div class="head"><h2>Set 3</h2></div><div class="qq" id="s3-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement N Queen&#x27;s problem using Back Tracking.</p><p class="ds">Input: n = 4</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="4">Copy</button></div><div class="code"><pre id="c4">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 4, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -180,23 +175,26 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
 }</pre></div></div></div><div class="qq" id="s3-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement Travelling Salesman Problem for the following graph using Brute Force Approach.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="5">Copy</button></div><div class="code"><pre id="c5">#include &lt;stdio.h&gt;
-int c[10][10], vis[10], path[10], best[10];
-int n, min = 99999;
+#define N 4
+int c[N][N] = {{ 0, 20, 10, 12},
+               {20,  0, 15, 11},
+               {10, 15,  0, 17},
+               {12, 11, 17,  0}};
+int vis[N], path[N], best[N], min = 99999;
 void tsp(int city, int count, int cost) {
     int i;
-    if (count == n) {
+    if (count == N) {
         if (cost + c[city][0] &lt; min) {
             min = cost + c[city][0];
-            for (i = 0; i &lt; n; i++) best[i] = path[i];
+            for (i = 0; i &lt; N; i++) best[i] = path[i];
         }
         return;
     }
-    for (i = 1; i &lt; n; i++)
+    for (i = 1; i &lt; N; i++)
         if (!vis[i]) {
             vis[i] = 1; path[count] = i;
             tsp(i, count + 1, cost + c[city][i]);
@@ -204,118 +202,127 @@ void tsp(int city, int count, int cost) {
         }
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter cities: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix:\n&quot;);
-    for (i = 0; i &lt; n; i++)
-        for (j = 0; j &lt; n; j++) scanf(&quot;%d&quot;, &amp;c[i][j]);
+    int i;
     vis[0] = 1; tsp(0, 1, 0);
     printf(&quot;Tour: &quot;);
-    for (i = 0; i &lt; n; i++)
-        printf(&quot;%d -&gt; &quot;, best[i] + 1);
-    printf(&quot;1\nMinimum cost = %d\n&quot;, min);
+    for (i = 0; i &lt; N; i++)
+        printf(&quot;%d -&gt; &quot;, best[i]);
+    printf(&quot;%d\nMinimum cost = %d\n&quot;, 0, min);
     return 0;
 }</pre></div></div></div></section><section id="s4"><div class="head"><h2>Set 4</h2></div><div class="qq" id="s4-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Check whether a given graph is connected or not using DFS method.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="6">Copy</button></div><div class="code"><pre id="c6">#include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 7
+int g1[N][N] = {{0, 1, 1, 0, 1, 0, 1},
+                {1, 0, 0, 0, 0, 0, 0},
+                {1, 0, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 1, 1, 0},
+                {1, 0, 0, 1, 0, 1, 0},
+                {0, 0, 0, 1, 1, 0, 1},
+                {1, 0, 0, 0, 0, 1, 0}};
+int g2[N][N] = {{0, 0, 1, 1, 0},
+                {0, 0, 0, 0, 1},
+                {1, 0, 0, 1, 0},
+                {1, 0, 1, 0, 0},
+                {0, 1, 0, 0, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 7);
+    printf(&quot;Graph-2 is &quot;); check(g2, 5);
     return 0;
 }</pre></div></div></div><div class="qq" id="s4-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement Knapsack problem using Greedy Method.</p><p class="ds">Input: n = 7, m = 15, (p1–p7) = {5, 10, 15, 7, 8, 9, 4}, (w1–w7) = {1, 3, 5, 4, 1, 3, 2}</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="7">Copy</button></div><div class="code"><pre id="c7">#include &lt;stdio.h&gt;
+#define N 7
 int main() {
-    int n, i, k;
-    float p[20], w[20], r[20], x[20] = {0};
-    float cap, profit = 0;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;w[i]);
-    for (i = 0; i &lt; n; i++) r[i] = p[i] / w[i];
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%f&quot;, &amp;cap);
+    float p[N] = {5, 10, 15, 7, 8, 9, 4};
+    float w[N] = {1, 3, 5, 4, 1, 3, 2};
+    float r[N], x[N] = {0}, cap = 15, profit = 0;
+    int i, k;
+    for (i = 0; i &lt; N; i++) r[i] = p[i] / w[i];
     while (cap &gt; 0) {
         k = -1;          /* best p/w not taken yet */
-        for (i = 0; i &lt; n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!x[i] &amp;&amp; (k &lt; 0 || r[i] &gt; r[k])) k = i;
         if (k &lt; 0) break;
         x[k] = w[k] &lt;= cap ? 1 : cap / w[k];
         profit += x[k] * p[k];
         cap = x[k] &lt; 1 ? 0 : cap - w[k];
     }
-    for (i = 0; i &lt; n; i++)
+    for (i = 0; i &lt; N; i++)
         printf(&quot;x%d = %.2f\n&quot;, i + 1, x[i]);
     printf(&quot;Maximum profit = %.2f\n&quot;, profit);
     return 0;
 }</pre></div></div></div></section><section id="s5"><div class="head"><h2>Set 5</h2></div><div class="qq" id="s5-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Obtain the Hamiltonian cycle for the following graph.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="8">Copy</button></div><div class="code"><pre id="c8">#include &lt;stdio.h&gt;
-int a[20][20], x[20], n;
-int safe(int v, int pos) {
+#define N 6
+int a[N][N] = {{0, 1, 1, 1, 0, 0},
+               {1, 0, 1, 0, 1, 0},
+               {1, 1, 0, 1, 1, 1},
+               {1, 0, 1, 0, 0, 1},
+               {0, 1, 1, 0, 0, 1},
+               {0, 0, 1, 1, 1, 0}};
+int x[N];
+int safe(int v, int k) {
     int i;
-    if (!a[x[pos - 1]][v]) return 0;
-    for (i = 1; i &lt; pos; i++)
+    if (!a[x[k - 1]][v]) return 0;
+    for (i = 0; i &lt; k; i++)
         if (x[i] == v) return 0;
     return 1;
 }
-int ham(int pos) {
+int ham(int k) {
     int v;
-    if (pos &gt; n) return a[x[n]][x[1]];
-    for (v = 2; v &lt;= n; v++)
-        if (safe(v, pos)) {
-            x[pos] = v;
-            if (ham(pos + 1)) return 1;
+    if (k == N) return a[x[N - 1]][x[0]];
+    for (v = 1; v &lt; N; v++)
+        if (safe(v, k)) {
+            x[k] = v;
+            if (ham(k + 1)) return 1;
         }
     return 0;
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    x[1] = 1;
-    if (ham(2)) {
+    int i;
+    if (ham(1)) {
         printf(&quot;Hamiltonian cycle: &quot;);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
-        printf(&quot;%d\n&quot;, x[1]);
+        for (i = 0; i &lt; N; i++)
+            printf(&quot;%d &quot;, x[i] + 1);
+        printf(&quot;%d\n&quot;, x[0] + 1);
     } else printf(&quot;No Hamiltonian cycle\n&quot;);
     return 0;
 }</pre></div></div></div><div class="qq" id="s5-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement Knapsack problem using Dynamic Programming.</p><p class="ds">Input: n = 4, m = 10, (p1–p4) = {10, 40, 30, 50}, (w1–w4) = {5, 4, 6, 3}</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="9">Copy</button></div><div class="code"><pre id="c9">#include &lt;stdio.h&gt;
+#define N 4
+#define M 10
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {10, 40, 30, 50};
+    int w[N] = {5, 4, 6, 3};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }</pre></div></div></div></section><section id="s6"><div class="head"><h2>Set 6</h2></div><div class="qq" id="s6-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Sort a given set of elements using the Quicksort method and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><p class="ds">Input: Sort the random numbers generated between 100–200</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="10">Copy</button></div><div class="code"><pre id="c10">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -329,46 +336,47 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 101 + 100;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 101 + 100;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s6-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">From a given vertex in a weighted connected graph, find shortest paths to other vertices using Dijkstra&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="11">Copy</button></div><div class="code"><pre id="c11">#include &lt;stdio.h&gt;
+#define N 6
 #define INF 999
+int c[N][N] = {{  0,   6,   2,   7, INF, INF},
+               {INF,   0, INF,   5, INF, INF},
+               {INF, INF,   0,   1, INF,   8},
+               {INF, INF, INF,   0, INF,   4},
+               {  3,   4, INF, INF,   0, INF},
+               {INF, INF, INF, INF, INF,   0}};
 int main() {
-    int c[20][20], d[20], v[20] = {0}, n, s, i, j, u;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    printf(&quot;Enter source: &quot;); scanf(&quot;%d&quot;, &amp;s);
-    for (i = 1; i &lt;= n; i++) d[i] = c[s][i];
+    int d[N], v[N] = {0}, s = 4, i, j, u;   /* s = 5 */
+    for (i = 0; i &lt; N; i++) d[i] = c[s][i];
     v[s] = 1;
-    for (j = 1; j &lt; n; j++) {
-        u = 0;           /* nearest unvisited vertex */
-        for (i = 1; i &lt;= n; i++)
-            if (!v[i] &amp;&amp; (!u || d[i] &lt; d[u])) u = i;
+    for (j = 1; j &lt; N; j++) {
+        u = -1;          /* nearest unvisited vertex */
+        for (i = 0; i &lt; N; i++)
+            if (!v[i] &amp;&amp; (u &lt; 0 || d[i] &lt; d[u])) u = i;
         v[u] = 1;
-        for (i = 1; i &lt;= n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!v[i] &amp;&amp; d[u] + c[u][i] &lt; d[i])
                 d[i] = d[u] + c[u][i];
     }
-    for (i = 1; i &lt;= n; i++)
-        if (d[i] == INF) printf(&quot;To %d: no path\n&quot;, i);
-        else printf(&quot;To %d: %d\n&quot;, i, d[i]);
+    for (i = 0; i &lt; N; i++) {
+        printf(&quot;To %d: &quot;, i + 1);
+        if (d[i] == INF) printf(&quot;no path\n&quot;);
+        else printf(&quot;%d\n&quot;, d[i]);
+    }
     return 0;
 }</pre></div></div></div></section><section id="s7"><div class="head"><h2>Set 7</h2></div><div class="qq" id="s7-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement Merge Sort algorithm to sort a given set of elements and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><p class="ds">Input: 47, 21, 90, 64, 86, 32, 55</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="12">Copy</button></div><div class="code"><pre id="c12">#include &lt;stdio.h&gt;
 #include &lt;time.h&gt;
+#define N 7
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -384,47 +392,45 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter %d numbers: &quot;, n);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%d&quot;, &amp;a[i]);
+    int a[N] = {47, 21, 90, 64, 86, 32, 55};
+    int i, r; double t;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s7-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">From a given vertex in a weighted connected graph, find shortest paths to other vertices using Dijkstra&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="13">Copy</button></div><div class="code"><pre id="c13">#include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int c[N][N] = {{  0,   3,   8, INF,   4},
+               {INF,   0, INF,   1,   7},
+               {INF,   4,   0, INF, INF},
+               {  2, INF,   5,   0, INF},
+               {INF, INF, INF,   6,   0}};
 int main() {
-    int c[20][20], d[20], v[20] = {0}, n, s, i, j, u;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    printf(&quot;Enter source: &quot;); scanf(&quot;%d&quot;, &amp;s);
-    for (i = 1; i &lt;= n; i++) d[i] = c[s][i];
+    int d[N], v[N] = {0}, s = 0, i, j, u;   /* s = 1 */
+    for (i = 0; i &lt; N; i++) d[i] = c[s][i];
     v[s] = 1;
-    for (j = 1; j &lt; n; j++) {
-        u = 0;           /* nearest unvisited vertex */
-        for (i = 1; i &lt;= n; i++)
-            if (!v[i] &amp;&amp; (!u || d[i] &lt; d[u])) u = i;
+    for (j = 1; j &lt; N; j++) {
+        u = -1;          /* nearest unvisited vertex */
+        for (i = 0; i &lt; N; i++)
+            if (!v[i] &amp;&amp; (u &lt; 0 || d[i] &lt; d[u])) u = i;
         v[u] = 1;
-        for (i = 1; i &lt;= n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!v[i] &amp;&amp; d[u] + c[u][i] &lt; d[i])
                 d[i] = d[u] + c[u][i];
     }
-    for (i = 1; i &lt;= n; i++)
-        if (d[i] == INF) printf(&quot;To %d: no path\n&quot;, i);
-        else printf(&quot;To %d: %d\n&quot;, i, d[i]);
+    for (i = 0; i &lt; N; i++) {
+        printf(&quot;To %d: &quot;, i + 1);
+        if (d[i] == INF) printf(&quot;no path\n&quot;);
+        else printf(&quot;%d\n&quot;, d[i]);
+    }
     return 0;
 }</pre></div></div></div></section><section id="s8"><div class="head"><h2>Set 8</h2></div><div class="qq" id="s8-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement N Queen&#x27;s problem using Back Tracking.</p><p class="ds">Input: n = 5</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="14">Copy</button></div><div class="code"><pre id="c14">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 5, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -447,135 +453,140 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
 }</pre></div></div></div><div class="qq" id="s8-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">From a given vertex in a weighted connected graph, find shortest paths to other vertices using Dijkstra&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="15">Copy</button></div><div class="code"><pre id="c15">#include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int c[N][N] = {{  0,   2, INF,   1, INF},
+               {INF,   0,   1, INF,   9},
+               {  4, INF,   0, INF,   3},
+               {INF,   3, INF,   0, INF},
+               {INF, INF, INF, INF,   0}};
 int main() {
-    int c[20][20], d[20], v[20] = {0}, n, s, i, j, u;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    printf(&quot;Enter source: &quot;); scanf(&quot;%d&quot;, &amp;s);
-    for (i = 1; i &lt;= n; i++) d[i] = c[s][i];
+    int d[N], v[N] = {0}, s = 0, i, j, u;   /* s = 0 */
+    for (i = 0; i &lt; N; i++) d[i] = c[s][i];
     v[s] = 1;
-    for (j = 1; j &lt; n; j++) {
-        u = 0;           /* nearest unvisited vertex */
-        for (i = 1; i &lt;= n; i++)
-            if (!v[i] &amp;&amp; (!u || d[i] &lt; d[u])) u = i;
+    for (j = 1; j &lt; N; j++) {
+        u = -1;          /* nearest unvisited vertex */
+        for (i = 0; i &lt; N; i++)
+            if (!v[i] &amp;&amp; (u &lt; 0 || d[i] &lt; d[u])) u = i;
         v[u] = 1;
-        for (i = 1; i &lt;= n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!v[i] &amp;&amp; d[u] + c[u][i] &lt; d[i])
                 d[i] = d[u] + c[u][i];
     }
-    for (i = 1; i &lt;= n; i++)
-        if (d[i] == INF) printf(&quot;To %d: no path\n&quot;, i);
-        else printf(&quot;To %d: %d\n&quot;, i, d[i]);
+    for (i = 0; i &lt; N; i++) {
+        printf(&quot;To %d: &quot;, i);
+        if (d[i] == INF) printf(&quot;no path\n&quot;);
+        else printf(&quot;%d\n&quot;, d[i]);
+    }
     return 0;
 }</pre></div></div></div></section><section id="s9"><div class="head"><h2>Set 9</h2></div><div class="qq" id="s9-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement Knapsack problem using Greedy Method.</p><p class="ds">Input: n = 5, m = 9, (p1–p5) = {20, 30, 35, 12, 3}, (w1–w5) = {2, 5, 7, 3, 1}</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="16">Copy</button></div><div class="code"><pre id="c16">#include &lt;stdio.h&gt;
+#define N 5
 int main() {
-    int n, i, k;
-    float p[20], w[20], r[20], x[20] = {0};
-    float cap, profit = 0;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;w[i]);
-    for (i = 0; i &lt; n; i++) r[i] = p[i] / w[i];
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%f&quot;, &amp;cap);
+    float p[N] = {20, 30, 35, 12, 3};
+    float w[N] = {2, 5, 7, 3, 1};
+    float r[N], x[N] = {0}, cap = 9, profit = 0;
+    int i, k;
+    for (i = 0; i &lt; N; i++) r[i] = p[i] / w[i];
     while (cap &gt; 0) {
         k = -1;          /* best p/w not taken yet */
-        for (i = 0; i &lt; n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!x[i] &amp;&amp; (k &lt; 0 || r[i] &gt; r[k])) k = i;
         if (k &lt; 0) break;
         x[k] = w[k] &lt;= cap ? 1 : cap / w[k];
         profit += x[k] * p[k];
         cap = x[k] &lt; 1 ? 0 : cap - w[k];
     }
-    for (i = 0; i &lt; n; i++)
+    for (i = 0; i &lt; N; i++)
         printf(&quot;x%d = %.2f\n&quot;, i + 1, x[i]);
     printf(&quot;Maximum profit = %.2f\n&quot;, profit);
     return 0;
 }</pre></div></div></div><div class="qq" id="s9-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">From a given vertex in a weighted connected graph, implement All Pairs shortest path algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="17">Copy</button></div><div class="code"><pre id="c17">#include &lt;stdio.h&gt;
+#define N 3
 #define INF 999
+int d[N][N] = {{0, 3, 2},
+               {2, 0, 3},
+               {3, 2, 0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
     }
     return 0;
 }</pre></div></div></div></section><section id="s10"><div class="head"><h2>Set 10</h2></div><div class="qq" id="s10-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Check whether a given graph is connected or not using DFS method.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="18">Copy</button></div><div class="code"><pre id="c18">#include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 6
+int g1[N][N] = {{0, 0, 1, 0, 0, 0},
+                {0, 0, 1, 0, 0, 0},
+                {0, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 1, 0}};
+int g2[N][N] = {{0, 0, 1, 0, 0, 0},
+                {0, 0, 1, 0, 0, 0},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 1, 1},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 1, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 6);
+    printf(&quot;Graph-2 is &quot;); check(g2, 6);
     return 0;
 }</pre></div></div></div><div class="qq" id="s10-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">From a given vertex in a weighted connected graph, find shortest paths to other vertices using Dijkstra&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="19">Copy</button></div><div class="code"><pre id="c19">#include &lt;stdio.h&gt;
+#define N 4
 #define INF 999
+int c[N][N] = {{  0,   3, INF,   3},
+               {INF,   0, INF,   5},
+               {INF, INF,   0,   1},
+               {  9, INF, INF,   0}};
 int main() {
-    int c[20][20], d[20], v[20] = {0}, n, s, i, j, u;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    printf(&quot;Enter source: &quot;); scanf(&quot;%d&quot;, &amp;s);
-    for (i = 1; i &lt;= n; i++) d[i] = c[s][i];
+    int d[N], v[N] = {0}, s = 0, i, j, u;   /* s = A */
+    for (i = 0; i &lt; N; i++) d[i] = c[s][i];
     v[s] = 1;
-    for (j = 1; j &lt; n; j++) {
-        u = 0;           /* nearest unvisited vertex */
-        for (i = 1; i &lt;= n; i++)
-            if (!v[i] &amp;&amp; (!u || d[i] &lt; d[u])) u = i;
+    for (j = 1; j &lt; N; j++) {
+        u = -1;          /* nearest unvisited vertex */
+        for (i = 0; i &lt; N; i++)
+            if (!v[i] &amp;&amp; (u &lt; 0 || d[i] &lt; d[u])) u = i;
         v[u] = 1;
-        for (i = 1; i &lt;= n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!v[i] &amp;&amp; d[u] + c[u][i] &lt; d[i])
                 d[i] = d[u] + c[u][i];
     }
-    for (i = 1; i &lt;= n; i++)
-        if (d[i] == INF) printf(&quot;To %d: no path\n&quot;, i);
-        else printf(&quot;To %d: %d\n&quot;, i, d[i]);
+    for (i = 0; i &lt; N; i++) {
+        printf(&quot;To %c: &quot;, &#x27;A&#x27; + i);
+        if (d[i] == INF) printf(&quot;no path\n&quot;);
+        else printf(&quot;%d\n&quot;, d[i]);
+    }
     return 0;
 }</pre></div></div></div></section><section id="s11"><div class="head"><h2>Set 11</h2></div><div class="qq" id="s11-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Sort a given set of elements using the Quicksort method and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="20">Copy</button></div><div class="code"><pre id="c20">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -589,47 +600,49 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s11-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find Minimum Cost Spanning Tree of a given undirected graph using Kruskal&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="21">Copy</button></div><div class="code"><pre id="c21">#include &lt;stdio.h&gt;
+#define N 6
+#define INF 999
+int c[N][N] = {{INF,   6,   1,   5, INF, INF},
+               {  6, INF,   5, INF,   3, INF},
+               {  1,   5, INF,   5,   6,   4},
+               {  5, INF,   5, INF, INF,   2},
+               {INF,   3,   6, INF, INF,   6},
+               {INF, INF,   4,   2,   6, INF}};
 int main() {
-    int c[10][10], p[10] = {0}, n, i, j, a = 0, b = 0;
-    int u, v, min, ne = 1, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    while (ne &lt; n) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int p[N], i, j, a = 0, b = 0, u, v, min;
+    int ne = 1, cost = 0;
+    for (i = 0; i &lt; N; i++) p[i] = i;
+    while (ne &lt; N) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        for (u = a; p[u]; u = p[u]);  /* roots */
-        for (v = b; p[v]; v = p[v]);
+        for (u = a; p[u] != u; u = p[u]);  /* roots */
+        for (v = b; p[v] != v; v = p[v]);
         if (u != v) {
-            printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+            printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
             ne++; cost += min; p[v] = u;
         }
-        c[a][b] = c[b][a] = 999;
+        c[a][b] = c[b][a] = INF;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
 }</pre></div></div></div></section><section id="s12"><div class="head"><h2>Set 12</h2></div><div class="qq" id="s12-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement Merge Sort algorithm to sort a given set of elements and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="22">Copy</button></div><div class="code"><pre id="c22">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -645,43 +658,44 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s12-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find Minimum Cost Spanning Tree of a given undirected graph using Prim&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="23">Copy</button></div><div class="code"><pre id="c23">#include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,   8,   9,   7, INF, INF,   7},
+               {  8, INF, INF,   5, INF, INF, INF},
+               {  9, INF, INF,  15,   6, INF,   5},
+               {  7,   5,  15, INF,   8,   9, INF},
+               {INF, INF,   6,   8, INF,  11, INF},
+               {INF, INF, INF,   9,  11, INF, INF},
+               {  7, INF,   5, INF, INF, INF, INF}};
 int main() {
-    int c[10][10], v[10] = {0}, n, i, j, a = 0, b = 0;
-    int min, ne, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    v[1] = 1;
-    for (ne = 1; ne &lt; n; ne++) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; v[i] &amp;&amp; j &lt;= n; j++)
+    int v[N] = {0}, i, j, a = 0, b = 0, min, ne;
+    int cost = 0;
+    v[0] = 1;
+    for (ne = 1; ne &lt; N; ne++) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; v[i] &amp;&amp; j &lt; N; j++)
                 if (!v[j] &amp;&amp; c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+        printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
         cost += min; v[b] = 1;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
 }</pre></div></div></div></section><section id="s13"><div class="head"><h2>Set 13</h2></div><div class="qq" id="s13-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement N Queen&#x27;s problem using Back Tracking.</p><p class="ds">Input: n = 6</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="24">Copy</button></div><div class="code"><pre id="c24">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 6, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -704,145 +718,168 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
 }</pre></div></div></div><div class="qq" id="s13-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find Minimum Cost Spanning Tree of a given undirected graph using Kruskal&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="25">Copy</button></div><div class="code"><pre id="c25">#include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,  28, INF, INF, INF,  10, INF},
+               { 28, INF,  16, INF, INF, INF,  14},
+               {INF,  16, INF,  12, INF, INF, INF},
+               {INF, INF,  12, INF,  22, INF,  18},
+               {INF, INF, INF,  22, INF,  25,  24},
+               { 10, INF, INF, INF,  25, INF, INF},
+               {INF,  14, INF,  18,  24, INF, INF}};
 int main() {
-    int c[10][10], p[10] = {0}, n, i, j, a = 0, b = 0;
-    int u, v, min, ne = 1, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    while (ne &lt; n) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int p[N], i, j, a = 0, b = 0, u, v, min;
+    int ne = 1, cost = 0;
+    for (i = 0; i &lt; N; i++) p[i] = i;
+    while (ne &lt; N) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        for (u = a; p[u]; u = p[u]);  /* roots */
-        for (v = b; p[v]; v = p[v]);
+        for (u = a; p[u] != u; u = p[u]);  /* roots */
+        for (v = b; p[v] != v; v = p[v]);
         if (u != v) {
-            printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+            printf(&quot;%d-%d: %d\n&quot;, a, b, min);
             ne++; cost += min; p[v] = u;
         }
-        c[a][b] = c[b][a] = 999;
+        c[a][b] = c[b][a] = INF;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
 }</pre></div></div></div></section><section id="s14"><div class="head"><h2>Set 14</h2></div><div class="qq" id="s14-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Check whether a given graph is connected or not using DFS method.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="26">Copy</button></div><div class="code"><pre id="c26">#include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 5
+int g1[N][N] = {{0, 1, 0, 1, 0},
+                {0, 0, 1, 0, 0},
+                {1, 0, 0, 0, 0},
+                {0, 0, 1, 0, 0},
+                {1, 0, 0, 1, 0}};
+int g2[N][N] = {{0, 0, 0, 0, 0},
+                {0, 0, 1, 0, 1},
+                {0, 1, 0, 1, 1},
+                {0, 0, 1, 0, 1},
+                {0, 1, 1, 1, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 5);
+    printf(&quot;Graph-2 is &quot;); check(g2, 5);
     return 0;
 }</pre></div></div></div><div class="qq" id="s14-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find Minimum Cost Spanning Tree of a given undirected graph using Kruskal&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="27">Copy</button></div><div class="code"><pre id="c27">#include &lt;stdio.h&gt;
+#define N 6
+#define INF 999
+int c[N][N] = {{INF,   2, INF,   1,   4, INF},
+               {  2, INF,   3,   3, INF,   7},
+               {INF,   3, INF,   5, INF,   8},
+               {  1,   3,   5, INF,   9, INF},
+               {  4, INF, INF,   9, INF, INF},
+               {INF,   7,   8, INF, INF, INF}};
 int main() {
-    int c[10][10], p[10] = {0}, n, i, j, a = 0, b = 0;
-    int u, v, min, ne = 1, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    while (ne &lt; n) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int p[N], i, j, a = 0, b = 0, u, v, min;
+    int ne = 1, cost = 0;
+    for (i = 0; i &lt; N; i++) p[i] = i;
+    while (ne &lt; N) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        for (u = a; p[u]; u = p[u]);  /* roots */
-        for (v = b; p[v]; v = p[v]);
+        for (u = a; p[u] != u; u = p[u]);  /* roots */
+        for (v = b; p[v] != v; v = p[v]);
         if (u != v) {
-            printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+            printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
             ne++; cost += min; p[v] = u;
         }
-        c[a][b] = c[b][a] = 999;
+        c[a][b] = c[b][a] = INF;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
 }</pre></div></div></div></section><section id="s15"><div class="head"><h2>Set 15</h2></div><div class="qq" id="s15-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Obtain the Hamiltonian cycle for the given graph.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="28">Copy</button></div><div class="code"><pre id="c28">#include &lt;stdio.h&gt;
-int a[20][20], x[20], n;
-int safe(int v, int pos) {
+#define N 6
+int a[N][N] = {{0, 0, 0, 0, 0, 0},
+               {0, 0, 0, 0, 0, 0},
+               {0, 0, 0, 1, 0, 0},
+               {0, 1, 0, 0, 0, 0},
+               {1, 1, 0, 0, 0, 0},
+               {1, 0, 1, 0, 0, 0}};
+int x[N];
+int safe(int v, int k) {
     int i;
-    if (!a[x[pos - 1]][v]) return 0;
-    for (i = 1; i &lt; pos; i++)
+    if (!a[x[k - 1]][v]) return 0;
+    for (i = 0; i &lt; k; i++)
         if (x[i] == v) return 0;
     return 1;
 }
-int ham(int pos) {
+int ham(int k) {
     int v;
-    if (pos &gt; n) return a[x[n]][x[1]];
-    for (v = 2; v &lt;= n; v++)
-        if (safe(v, pos)) {
-            x[pos] = v;
-            if (ham(pos + 1)) return 1;
+    if (k == N) return a[x[N - 1]][x[0]];
+    for (v = 1; v &lt; N; v++)
+        if (safe(v, k)) {
+            x[k] = v;
+            if (ham(k + 1)) return 1;
         }
     return 0;
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    x[1] = 1;
-    if (ham(2)) {
+    int i;
+    if (ham(1)) {
         printf(&quot;Hamiltonian cycle: &quot;);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
-        printf(&quot;%d\n&quot;, x[1]);
+        for (i = 0; i &lt; N; i++)
+            printf(&quot;%d &quot;, x[i]);
+        printf(&quot;%d\n&quot;, x[0]);
     } else printf(&quot;No Hamiltonian cycle\n&quot;);
     return 0;
 }</pre></div></div></div><div class="qq" id="s15-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find Minimum Cost Spanning Tree of a given undirected graph using Kruskal&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="29">Copy</button></div><div class="code"><pre id="c29">#include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,   2, INF, INF,   4,   5,   6},
+               {  2, INF,   5,   3, INF, INF,   6},
+               {INF,   5, INF,   4, INF, INF, INF},
+               {INF,   3,   4, INF,   6, INF,   6},
+               {  4, INF, INF,   6, INF,   3,   5},
+               {  5, INF, INF, INF,   3, INF, INF},
+               {  6,   6, INF,   6,   5, INF, INF}};
 int main() {
-    int c[10][10], p[10] = {0}, n, i, j, a = 0, b = 0;
-    int u, v, min, ne = 1, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    while (ne &lt; n) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int p[N], i, j, a = 0, b = 0, u, v, min;
+    int ne = 1, cost = 0;
+    for (i = 0; i &lt; N; i++) p[i] = i;
+    while (ne &lt; N) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        for (u = a; p[u]; u = p[u]);  /* roots */
-        for (v = b; p[v]; v = p[v]);
+        for (u = a; p[u] != u; u = p[u]);  /* roots */
+        for (v = b; p[v] != v; v = p[v]);
         if (u != v) {
-            printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+            printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
             ne++; cost += min; p[v] = u;
         }
-        c[a][b] = c[b][a] = 999;
+        c[a][b] = c[b][a] = INF;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
 }</pre></div></div></div></section><section id="s16"><div class="head"><h2>Set 16</h2></div><div class="qq" id="s16-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Sort a given set of elements using the Quicksort method and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="30">Copy</button></div><div class="code"><pre id="c30">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -856,36 +893,36 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s16-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find Minimum Cost Spanning Tree of a given undirected graph using Prim&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="31">Copy</button></div><div class="code"><pre id="c31">#include &lt;stdio.h&gt;
+#define N 6
+#define INF 999
+int c[N][N] = {{INF,  16, INF, INF,  19,  21},
+               { 16, INF,   6,   5, INF,  11},
+               {INF,   6, INF,  10, INF, INF},
+               {INF,   5,  10, INF,  18,  14},
+               { 19, INF, INF,  18, INF,  33},
+               { 21,  11, INF,  14,  33, INF}};
 int main() {
-    int c[10][10], v[10] = {0}, n, i, j, a = 0, b = 0;
-    int min, ne, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    v[1] = 1;
-    for (ne = 1; ne &lt; n; ne++) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; v[i] &amp;&amp; j &lt;= n; j++)
+    int v[N] = {0}, i, j, a = 0, b = 0, min, ne;
+    int cost = 0;
+    v[0] = 1;
+    for (ne = 1; ne &lt; N; ne++) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; v[i] &amp;&amp; j &lt; N; j++)
                 if (!v[j] &amp;&amp; c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+        printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
         cost += min; v[b] = 1;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
@@ -893,6 +930,7 @@ int main() {
 }</pre></div></div></div></section><section id="s17"><div class="head"><h2>Set 17</h2></div><div class="qq" id="s17-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement Merge Sort algorithm to sort a given set of elements and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="32">Copy</button></div><div class="code"><pre id="c32">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -908,43 +946,44 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s17-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find Minimum Cost Spanning Tree of a given undirected graph using Prim&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="33">Copy</button></div><div class="code"><pre id="c33">#include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,  28, INF, INF, INF,  10, INF},
+               { 28, INF,  16, INF, INF, INF,  14},
+               {INF,  16, INF,  12, INF, INF, INF},
+               {INF, INF,  12, INF,  22, INF,  18},
+               {INF, INF, INF,  22, INF,  25,  24},
+               { 10, INF, INF, INF,  25, INF, INF},
+               {INF,  14, INF,  18,  24, INF, INF}};
 int main() {
-    int c[10][10], v[10] = {0}, n, i, j, a = 0, b = 0;
-    int min, ne, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    v[1] = 1;
-    for (ne = 1; ne &lt; n; ne++) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; v[i] &amp;&amp; j &lt;= n; j++)
+    int v[N] = {0}, i, j, a = 0, b = 0, min, ne;
+    int cost = 0;
+    v[0] = 1;
+    for (ne = 1; ne &lt; N; ne++) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; v[i] &amp;&amp; j &lt; N; j++)
                 if (!v[j] &amp;&amp; c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+        printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
         cost += min; v[b] = 1;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
 }</pre></div></div></div></section><section id="s18"><div class="head"><h2>Set 18</h2></div><div class="qq" id="s18-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement N Queen&#x27;s problem using Back Tracking.</p><p class="ds">Input: n = 7</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="34">Copy</button></div><div class="code"><pre id="c34">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 7, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -967,23 +1006,28 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
 }</pre></div></div></div><div class="qq" id="s18-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Apply M-colouring graph problem for the following graph.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="35">Copy</button></div><div class="code"><pre id="c35">#include &lt;stdio.h&gt;
-int a[20][20], x[20], n, m, count = 0;
+#define N 5
+int a[N][N] = {{0, 0, 1, 0, 1},
+               {0, 0, 1, 1, 1},
+               {1, 1, 0, 1, 0},
+               {0, 1, 1, 0, 1},
+               {1, 1, 0, 1, 0}};
+int x[N], m = 3, count = 0;
 int safe(int k, int c) {
     int i;
-    for (i = 1; i &lt;= n; i++)
+    for (i = 0; i &lt; N; i++)
         if (a[k][i] &amp;&amp; x[i] == c) return 0;
     return 1;
 }
 void colour(int k) {
     int c, i;
-    if (k &gt; n) {
+    if (k == N) {
         printf(&quot;Solution %d: &quot;, ++count);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
+        for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, x[i]);
         printf(&quot;\n&quot;);
         return;
     }
@@ -993,79 +1037,96 @@ void colour(int k) {
         }
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    printf(&quot;Enter colours: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    colour(1);
+    colour(0);
     if (!count) printf(&quot;No solution for m = %d\n&quot;, m);
     return 0;
 }</pre></div></div></div></section><section id="s19"><div class="head"><h2>Set 19</h2></div><div class="qq" id="s19-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Check whether a given graph is connected or not using DFS method.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="36">Copy</button></div><div class="code"><pre id="c36">#include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 7
+int g1[N][N] = {{0, 1, 0, 1, 0, 0, 0},
+                {1, 0, 1, 0, 0, 0, 0},
+                {0, 1, 0, 0, 0, 0, 0},
+                {1, 0, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 0, 1, 1},
+                {0, 0, 0, 0, 1, 0, 1},
+                {0, 0, 0, 0, 1, 1, 0}};
+int g2[N][N] = {{0, 1, 0, 1, 0, 0, 0},
+                {1, 0, 1, 0, 0, 0, 0},
+                {0, 1, 0, 0, 0, 0, 0},
+                {1, 0, 0, 0, 1, 1, 0},
+                {0, 0, 0, 1, 0, 1, 1},
+                {0, 0, 0, 1, 1, 0, 1},
+                {0, 0, 0, 0, 1, 1, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 7);
+    printf(&quot;Graph-2 is &quot;); check(g2, 7);
     return 0;
 }</pre></div></div></div><div class="qq" id="s19-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find Hamiltonian Cycle for the following graph.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="37">Copy</button></div><div class="code"><pre id="c37">#include &lt;stdio.h&gt;
-int a[20][20], x[20], n;
-int safe(int v, int pos) {
+#define N 6
+int a[N][N] = {{0, 1, 0, 1, 1, 0},
+               {1, 0, 0, 1, 1, 0},
+               {0, 0, 0, 0, 1, 1},
+               {1, 1, 0, 0, 1, 0},
+               {1, 1, 1, 1, 0, 1},
+               {0, 0, 1, 0, 1, 0}};
+int x[N];
+int safe(int v, int k) {
     int i;
-    if (!a[x[pos - 1]][v]) return 0;
-    for (i = 1; i &lt; pos; i++)
+    if (!a[x[k - 1]][v]) return 0;
+    for (i = 0; i &lt; k; i++)
         if (x[i] == v) return 0;
     return 1;
 }
-int ham(int pos) {
+int ham(int k) {
     int v;
-    if (pos &gt; n) return a[x[n]][x[1]];
-    for (v = 2; v &lt;= n; v++)
-        if (safe(v, pos)) {
-            x[pos] = v;
-            if (ham(pos + 1)) return 1;
+    if (k == N) return a[x[N - 1]][x[0]];
+    for (v = 1; v &lt; N; v++)
+        if (safe(v, k)) {
+            x[k] = v;
+            if (ham(k + 1)) return 1;
         }
     return 0;
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    x[1] = 1;
-    if (ham(2)) {
+    int i;
+    if (ham(1)) {
         printf(&quot;Hamiltonian cycle: &quot;);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
-        printf(&quot;%d\n&quot;, x[1]);
+        for (i = 0; i &lt; N; i++)
+            printf(&quot;%d &quot;, x[i] + 1);
+        printf(&quot;%d\n&quot;, x[0] + 1);
     } else printf(&quot;No Hamiltonian cycle\n&quot;);
     return 0;
 }</pre></div></div></div></section><section id="s20"><div class="head"><h2>Set 20</h2></div><div class="qq" id="s20-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Solve TSP using Brute force approach for the following graph.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="38">Copy</button></div><div class="code"><pre id="c38">#include &lt;stdio.h&gt;
-int c[10][10], vis[10], path[10], best[10];
-int n, min = 99999;
+#define N 4
+int c[N][N] = {{0, 4, 7, 6},
+               {4, 0, 8, 2},
+               {7, 8, 0, 5},
+               {6, 2, 5, 0}};
+int vis[N], path[N], best[N], min = 99999;
 void tsp(int city, int count, int cost) {
     int i;
-    if (count == n) {
+    if (count == N) {
         if (cost + c[city][0] &lt; min) {
             min = cost + c[city][0];
-            for (i = 0; i &lt; n; i++) best[i] = path[i];
+            for (i = 0; i &lt; N; i++) best[i] = path[i];
         }
         return;
     }
-    for (i = 1; i &lt; n; i++)
+    for (i = 1; i &lt; N; i++)
         if (!vis[i]) {
             vis[i] = 1; path[count] = i;
             tsp(i, count + 1, cost + c[city][i]);
@@ -1073,36 +1134,34 @@ void tsp(int city, int count, int cost) {
         }
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter cities: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix:\n&quot;);
-    for (i = 0; i &lt; n; i++)
-        for (j = 0; j &lt; n; j++) scanf(&quot;%d&quot;, &amp;c[i][j]);
+    int i;
     vis[0] = 1; tsp(0, 1, 0);
     printf(&quot;Tour: &quot;);
-    for (i = 0; i &lt; n; i++)
-        printf(&quot;%d -&gt; &quot;, best[i] + 1);
-    printf(&quot;1\nMinimum cost = %d\n&quot;, min);
+    for (i = 0; i &lt; N; i++)
+        printf(&quot;%c -&gt; &quot;, &#x27;A&#x27; + best[i]);
+    printf(&quot;%c\nMinimum cost = %d\n&quot;, &#x27;A&#x27; + 0, min);
     return 0;
 }</pre></div></div></div><div class="qq" id="s20-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find Minimum Cost Spanning Tree of a given undirected graph using Prim&#x27;s Algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="39">Copy</button></div><div class="code"><pre id="c39">#include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,   3,   6, INF, INF, INF, INF},
+               {  3, INF,   2,   4, INF, INF, INF},
+               {  6,   2, INF,   1,   4,   2, INF},
+               {INF,   4,   1, INF,   2, INF,   4},
+               {INF, INF,   4,   2, INF,   2,   1},
+               {INF, INF,   2, INF,   2, INF,   1},
+               {INF, INF, INF,   4,   1,   1, INF}};
 int main() {
-    int c[10][10], v[10] = {0}, n, i, j, a = 0, b = 0;
-    int min, ne, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    v[1] = 1;
-    for (ne = 1; ne &lt; n; ne++) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; v[i] &amp;&amp; j &lt;= n; j++)
+    int v[N] = {0}, i, j, a = 0, b = 0, min, ne;
+    int cost = 0;
+    v[0] = 1;
+    for (ne = 1; ne &lt; N; ne++) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; v[i] &amp;&amp; j &lt; N; j++)
                 if (!v[j] &amp;&amp; c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+        printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
         cost += min; v[b] = 1;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
@@ -1110,6 +1169,7 @@ int main() {
 }</pre></div></div></div></section><section id="s21"><div class="head"><h2>Set 21</h2></div><div class="qq" id="s21-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Sort a given set of elements using the Quicksort method and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><p class="ds">Input: Sort 8 random numbers generated between 1 to 500</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="40">Copy</button></div><div class="code"><pre id="c40">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 8
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -1123,36 +1183,33 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 500 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 500 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s21-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement All-Pairs Shortest Paths Problem using Floyd&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="41">Copy</button></div><div class="code"><pre id="c41">#include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int d[N][N] = {{  0, INF,  12, INF,  60},
+               { 10,   0, INF, INF, INF},
+               {INF,  20,   0, INF,  32},
+               {  7, INF, INF,   0, INF},
+               {INF, INF, INF, INF,   0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
@@ -1161,6 +1218,7 @@ int main() {
 }</pre></div></div></div></section><section id="s22"><div class="head"><h2>Set 22</h2></div><div class="qq" id="s22-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement Merge Sort algorithm to sort a given set of elements and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><p class="ds">Input: Sort 10 random numbers generated between 1 to 200</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="42">Copy</button></div><div class="code"><pre id="c42">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -1176,36 +1234,33 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 200 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 200 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s22-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement All-Pairs Shortest Paths Problem using Floyd&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="43">Copy</button></div><div class="code"><pre id="c43">#include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int d[N][N] = {{  0,  15,   2,  28,   2},
+               { 15,   0,  12,  13,   3},
+               {  2,  12,   0,   9, INF},
+               { 28,  13,   9,   0, INF},
+               {  2,   3, INF, INF,   0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
@@ -1213,7 +1268,7 @@ int main() {
     return 0;
 }</pre></div></div></div></section><section id="s23"><div class="head"><h2>Set 23</h2></div><div class="qq" id="s23-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement N Queen&#x27;s problem using Back Tracking.</p><p class="ds">Input: n = 8</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="44">Copy</button></div><div class="code"><pre id="c44">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 8, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -1236,61 +1291,78 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
 }</pre></div></div></div><div class="qq" id="s23-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement All-Pairs Shortest Paths Problem using Floyd&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="45">Copy</button></div><div class="code"><pre id="c45">#include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int d[N][N] = {{  0,   8,   4, INF,  11},
+               {  8,   0,   5, INF, INF},
+               {  4,   5,   0,   7,   6},
+               {INF, INF,   7,   0,   7},
+               { 11, INF,   6,   7,   0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
     }
     return 0;
 }</pre></div></div></div></section><section id="s24"><div class="head"><h2>Set 24</h2></div><div class="qq" id="s24-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Check whether a given graph is connected or not using DFS method.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="46">Copy</button></div><div class="code"><pre id="c46">#include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 6
+int g1[N][N] = {{0, 1, 1, 1, 0, 0},
+                {1, 0, 1, 0, 1, 0},
+                {1, 1, 0, 1, 1, 1},
+                {1, 0, 1, 0, 0, 1},
+                {0, 1, 1, 0, 0, 1},
+                {0, 0, 1, 1, 1, 0}};
+int g2[N][N] = {{0, 1, 1, 1, 0, 0},
+                {1, 0, 1, 0, 0, 0},
+                {1, 1, 0, 1, 0, 0},
+                {1, 0, 1, 0, 0, 0},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 1, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 6);
+    printf(&quot;Graph-2 is &quot;); check(g2, 6);
     return 0;
 }</pre></div></div></div><div class="qq" id="s24-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Find the minimum cost for the following TSP problem using Dynamic Programming.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="47">Copy</button></div><div class="code"><pre id="c47">#include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
-int c[10][10], dp[1 &lt;&lt; 10][10], n;
+int c[N][N] = {{  0,   2, INF, INF,   5},
+               {  2,   0,   4, INF,   2},
+               {INF,   4,   0,   2,   5},
+               {INF, INF,   2,   0,   5},
+               {  5,   2,   5,   5,   0}};
+int dp[1 &lt;&lt; N][N];
 int tsp(int mask, int pos) {
     int city, val, ans = INF;
-    if (mask == (1 &lt;&lt; n) - 1) return c[pos][0];
+    if (mask == (1 &lt;&lt; N) - 1) return c[pos][0];
     if (dp[mask][pos] != -1) return dp[mask][pos];
-    for (city = 0; city &lt; n; city++)
+    for (city = 0; city &lt; N; city++)
         if (!(mask &amp; (1 &lt;&lt; city))) {
             val = c[pos][city] +
                   tsp(mask | (1 &lt;&lt; city), city);
@@ -1300,68 +1372,63 @@ int tsp(int mask, int pos) {
 }
 int main() {
     int i, j;
-    printf(&quot;Enter cities: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 0; i &lt; n; i++)
-        for (j = 0; j &lt; n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    for (i = 0; i &lt; (1 &lt;&lt; n); i++)
-        for (j = 0; j &lt; n; j++) dp[i][j] = -1;
+    for (i = 0; i &lt; (1 &lt;&lt; N); i++)
+        for (j = 0; j &lt; N; j++) dp[i][j] = -1;
     printf(&quot;Minimum cost = %d\n&quot;, tsp(1, 0));
     return 0;
 }</pre></div></div></div></section><section id="s25"><div class="head"><h2>Set 25</h2></div><div class="qq" id="s25-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Obtain the Hamiltonian Cycle for the following graph.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="48">Copy</button></div><div class="code"><pre id="c48">#include &lt;stdio.h&gt;
-int a[20][20], x[20], n;
-int safe(int v, int pos) {
+#define N 7
+int a[N][N] = {{0, 1, 0, 0, 0, 0, 0},
+               {0, 0, 1, 1, 0, 1, 0},
+               {0, 0, 0, 1, 0, 0, 0},
+               {0, 0, 0, 0, 1, 0, 0},
+               {0, 0, 0, 0, 0, 0, 0},
+               {0, 0, 0, 1, 0, 0, 0},
+               {0, 0, 0, 0, 0, 1, 0}};
+int x[N];
+int safe(int v, int k) {
     int i;
-    if (!a[x[pos - 1]][v]) return 0;
-    for (i = 1; i &lt; pos; i++)
+    if (!a[x[k - 1]][v]) return 0;
+    for (i = 0; i &lt; k; i++)
         if (x[i] == v) return 0;
     return 1;
 }
-int ham(int pos) {
+int ham(int k) {
     int v;
-    if (pos &gt; n) return a[x[n]][x[1]];
-    for (v = 2; v &lt;= n; v++)
-        if (safe(v, pos)) {
-            x[pos] = v;
-            if (ham(pos + 1)) return 1;
+    if (k == N) return a[x[N - 1]][x[0]];
+    for (v = 1; v &lt; N; v++)
+        if (safe(v, k)) {
+            x[k] = v;
+            if (ham(k + 1)) return 1;
         }
     return 0;
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    x[1] = 1;
-    if (ham(2)) {
+    int i;
+    if (ham(1)) {
         printf(&quot;Hamiltonian cycle: &quot;);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
-        printf(&quot;%d\n&quot;, x[1]);
+        for (i = 0; i &lt; N; i++)
+            printf(&quot;%d &quot;, x[i] + 1);
+        printf(&quot;%d\n&quot;, x[0] + 1);
     } else printf(&quot;No Hamiltonian cycle\n&quot;);
     return 0;
 }</pre></div></div></div><div class="qq" id="s25-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement All-Pairs Shortest Paths Problem using Floyd&#x27;s algorithm.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="49">Copy</button></div><div class="code"><pre id="c49">#include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int d[N][N] = {{  0,   8,   4, INF,  11},
+               {  8,   0,   5, INF, INF},
+               {  4,   5,   0,   7,   6},
+               {INF, INF,   7,   0,   7},
+               { 11, INF,   6,   7,   0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
@@ -1370,6 +1437,7 @@ int main() {
 }</pre></div></div></div></section><section id="s26"><div class="head"><h2>Set 26</h2></div><div class="qq" id="s26-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Sort a given set of elements using the Quicksort method and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator.</p><p class="ds">Input: Sort any 9 random numbers between 1–1000</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="50">Copy</button></div><div class="code"><pre id="c50">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 9
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -1383,42 +1451,41 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s26-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement 0/1 Knapsack problem using Dynamic Programming.</p><p class="ds">Input: n = 4, m = 40, (p1–p4) = {60, 100, 120, 50}, (w1–w4) = {10, 20, 30, 40}</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="51">Copy</button></div><div class="code"><pre id="c51">#include &lt;stdio.h&gt;
+#define N 4
+#define M 40
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {60, 100, 120, 50};
+    int w[N] = {10, 20, 30, 40};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }</pre></div></div></div></section><section id="s27"><div class="head"><h2>Set 27</h2></div><div class="qq" id="s27-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement Merge Sort algorithm to sort a given set of elements and determine the time required to sort the elements. Repeat the experiment for different values of n, the number of elements in the list to be sorted. The elements can be read from a file or can be generated using the random number generator or can be read from the user.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="52">Copy</button></div><div class="code"><pre id="c52">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -1434,42 +1501,40 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }</pre></div></div></div><div class="qq" id="s27-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement 0/1 Knapsack problem using Dynamic Programming.</p><p class="ds">Input: n = 4, m = 8, (p1–p4) = {1, 2, 5, 6}, (w1–w4) = {2, 3, 4, 5}</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="53">Copy</button></div><div class="code"><pre id="c53">#include &lt;stdio.h&gt;
+#define N 4
+#define M 8
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {1, 2, 5, 6};
+    int w[N] = {2, 3, 4, 5};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }</pre></div></div></div></section><section id="s28"><div class="head"><h2>Set 28</h2></div><div class="qq" id="s28-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Implement N Queen&#x27;s problem using Back Tracking.</p><p class="ds">Input: n = 6</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="54">Copy</button></div><div class="code"><pre id="c54">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 6, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -1492,40 +1557,43 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
 }</pre></div></div></div><div class="qq" id="s28-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement 0/1 Knapsack problem using Dynamic Programming.</p><p class="ds">Input: n = 5, m = 60, (p1–p5) = {30, 40, 45, 77, 90}, (w1–w5) = {5, 10, 15, 22, 25}</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="55">Copy</button></div><div class="code"><pre id="c55">#include &lt;stdio.h&gt;
+#define N 5
+#define M 60
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {30, 40, 45, 77, 90};
+    int w[N] = {5, 10, 15, 22, 25};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }</pre></div></div></div></section><section id="s29"><div class="head"><h2>Set 29</h2></div><div class="qq" id="s29-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Solve TSP using Dynamic Programming approach for the following graph.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="56">Copy</button></div><div class="code"><pre id="c56">#include &lt;stdio.h&gt;
+#define N 4
 #define INF 999
-int c[10][10], dp[1 &lt;&lt; 10][10], n;
+int c[N][N] = {{ 0, 20, 42, 35},
+               {20,  0, 30, 34},
+               {42, 30,  0, 12},
+               {35, 34, 12,  0}};
+int dp[1 &lt;&lt; N][N];
 int tsp(int mask, int pos) {
     int city, val, ans = INF;
-    if (mask == (1 &lt;&lt; n) - 1) return c[pos][0];
+    if (mask == (1 &lt;&lt; N) - 1) return c[pos][0];
     if (dp[mask][pos] != -1) return dp[mask][pos];
-    for (city = 0; city &lt; n; city++)
+    for (city = 0; city &lt; N; city++)
         if (!(mask &amp; (1 &lt;&lt; city))) {
             val = c[pos][city] +
                   tsp(mask | (1 &lt;&lt; city), city);
@@ -1535,71 +1603,84 @@ int tsp(int mask, int pos) {
 }
 int main() {
     int i, j;
-    printf(&quot;Enter cities: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 0; i &lt; n; i++)
-        for (j = 0; j &lt; n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    for (i = 0; i &lt; (1 &lt;&lt; n); i++)
-        for (j = 0; j &lt; n; j++) dp[i][j] = -1;
+    for (i = 0; i &lt; (1 &lt;&lt; N); i++)
+        for (j = 0; j &lt; N; j++) dp[i][j] = -1;
     printf(&quot;Minimum cost = %d\n&quot;, tsp(1, 0));
     return 0;
 }</pre></div></div></div><div class="qq" id="s29-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement 0/1 Knapsack problem using Dynamic Programming.</p><p class="ds">Input: n = 4, m = 5, (p1–p4) = {3, 4, 5, 6}, (w1–w4) = {2, 3, 4, 5}</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="57">Copy</button></div><div class="code"><pre id="c57">#include &lt;stdio.h&gt;
+#define N 4
+#define M 5
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {3, 4, 5, 6};
+    int w[N] = {2, 3, 4, 5};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }</pre></div></div></div></section><section id="s30"><div class="head"><h2>Set 30</h2></div><div class="qq" id="s30-q1"><div class="qh"><span class="qn">Question 1</span></div><p class="q">Check whether a given graph is connected or not using DFS method.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="58">Copy</button></div><div class="code"><pre id="c58">#include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 8
+int g1[N][N] = {{0, 1, 1, 0, 0, 0, 0, 0},
+                {1, 0, 0, 1, 0, 0, 0, 0},
+                {1, 0, 0, 1, 0, 0, 0, 0},
+                {0, 1, 1, 0, 1, 0, 0, 0},
+                {0, 0, 0, 1, 0, 1, 0, 1},
+                {0, 0, 0, 0, 1, 0, 1, 0},
+                {0, 0, 0, 0, 0, 1, 0, 1},
+                {0, 0, 0, 0, 1, 0, 1, 0}};
+int g2[N][N] = {{0, 1, 1, 0},
+                {0, 0, 1, 0},
+                {1, 0, 0, 0},
+                {0, 0, 0, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 8);
+    printf(&quot;Graph-2 is &quot;); check(g2, 4);
     return 0;
 }</pre></div></div></div><div class="qq" id="s30-q2"><div class="qh"><span class="qn">Question 2</span></div><p class="q">Implement Graph Colouring problem for the following graph.</p><div class="blk"><div class="bh"><span class="lab">C program</span><button type="button" data-i="59">Copy</button></div><div class="code"><pre id="c59">#include &lt;stdio.h&gt;
-int a[20][20], x[20], n, m, count = 0;
+#define N 6
+int a[N][N] = {{0, 0, 0, 1, 0, 0},
+               {0, 0, 0, 1, 0, 0},
+               {0, 0, 0, 1, 0, 0},
+               {1, 1, 1, 0, 1, 0},
+               {0, 0, 0, 1, 0, 1},
+               {0, 0, 0, 0, 1, 0}};
+int x[N], m = 2, count = 0;
 int safe(int k, int c) {
     int i;
-    for (i = 1; i &lt;= n; i++)
+    for (i = 0; i &lt; N; i++)
         if (a[k][i] &amp;&amp; x[i] == c) return 0;
     return 1;
 }
 void colour(int k) {
     int c, i;
-    if (k &gt; n) {
+    if (k == N) {
         printf(&quot;Solution %d: &quot;, ++count);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
+        for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, x[i]);
         printf(&quot;\n&quot;);
         return;
     }
@@ -1609,13 +1690,7 @@ void colour(int k) {
         }
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    printf(&quot;Enter colours: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    colour(1);
+    colour(0);
     if (!count) printf(&quot;No solution for m = %d\n&quot;, m);
     return 0;
 }</pre></div></div></div></section>
@@ -1645,19 +1720,19 @@ void quickSort(int a[], int lo, int hi) {
     a[lo] = a[j]; a[j] = key;
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
-int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter %d numbers: &quot;, n);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%d&quot;, &amp;a[i]);
-    t = clock();
+void run(int a[], int n, int desc) {
+    int i, r; double t = clock();
     for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
-    printf(&quot;Increasing: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
-    printf(&quot;\nDecreasing: &quot;);
-    for (i = n - 1; i &gt;= 0; i--) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; n; i++)
+        printf(&quot;%d &quot;, desc ? a[n - 1 - i] : a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
+}
+int main() {
+    int a[7] = {1, 9, 20, 39, 45, 63, 90};
+    int b[9] = {34, 89, 12, 56, 7, 43, 99, 67, 87};
+    printf(&quot;Input 1 (decreasing): &quot;); run(a, 7, 1);
+    printf(&quot;Input 2 (increasing): &quot;); run(b, 9, 0);
     return 0;
 }
 
@@ -1668,27 +1743,23 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 7
 int main() {
-    int n, i, k;
-    float p[20], w[20], r[20], x[20] = {0};
-    float cap, profit = 0;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;w[i]);
-    for (i = 0; i &lt; n; i++) r[i] = p[i] / w[i];
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%f&quot;, &amp;cap);
+    float p[N] = {10, 5, 15, 7, 6, 18, 3};
+    float w[N] = {2, 3, 5, 7, 1, 4, 1};
+    float r[N], x[N] = {0}, cap = 15, profit = 0;
+    int i, k;
+    for (i = 0; i &lt; N; i++) r[i] = p[i] / w[i];
     while (cap &gt; 0) {
         k = -1;          /* best p/w not taken yet */
-        for (i = 0; i &lt; n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!x[i] &amp;&amp; (k &lt; 0 || r[i] &gt; r[k])) k = i;
         if (k &lt; 0) break;
         x[k] = w[k] &lt;= cap ? 1 : cap / w[k];
         profit += x[k] * p[k];
         cap = x[k] &lt; 1 ? 0 : cap - w[k];
     }
-    for (i = 0; i &lt; n; i++)
+    for (i = 0; i &lt; N; i++)
         printf(&quot;x%d = %.2f\n&quot;, i + 1, x[i]);
     printf(&quot;Maximum profit = %.2f\n&quot;, profit);
     return 0;
@@ -1709,6 +1780,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -1724,15 +1796,14 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -1744,26 +1815,25 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
+#define M 6
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {25, 20, 15, 40, 50};
+    int w[N] = {3, 2, 1, 4, 5};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }
 
@@ -1777,7 +1847,7 @@ int main() {
 
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 4, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -1800,7 +1870,6 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
@@ -1813,18 +1882,22 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int c[10][10], vis[10], path[10], best[10];
-int n, min = 99999;
+#define N 4
+int c[N][N] = {{ 0, 20, 10, 12},
+               {20,  0, 15, 11},
+               {10, 15,  0, 17},
+               {12, 11, 17,  0}};
+int vis[N], path[N], best[N], min = 99999;
 void tsp(int city, int count, int cost) {
     int i;
-    if (count == n) {
+    if (count == N) {
         if (cost + c[city][0] &lt; min) {
             min = cost + c[city][0];
-            for (i = 0; i &lt; n; i++) best[i] = path[i];
+            for (i = 0; i &lt; N; i++) best[i] = path[i];
         }
         return;
     }
-    for (i = 1; i &lt; n; i++)
+    for (i = 1; i &lt; N; i++)
         if (!vis[i]) {
             vis[i] = 1; path[count] = i;
             tsp(i, count + 1, cost + c[city][i]);
@@ -1832,16 +1905,12 @@ void tsp(int city, int count, int cost) {
         }
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter cities: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix:\n&quot;);
-    for (i = 0; i &lt; n; i++)
-        for (j = 0; j &lt; n; j++) scanf(&quot;%d&quot;, &amp;c[i][j]);
+    int i;
     vis[0] = 1; tsp(0, 1, 0);
     printf(&quot;Tour: &quot;);
-    for (i = 0; i &lt; n; i++)
-        printf(&quot;%d -&gt; &quot;, best[i] + 1);
-    printf(&quot;1\nMinimum cost = %d\n&quot;, min);
+    for (i = 0; i &lt; N; i++)
+        printf(&quot;%d -&gt; &quot;, best[i]);
+    printf(&quot;%d\nMinimum cost = %d\n&quot;, 0, min);
     return 0;
 }
 
@@ -1854,23 +1923,37 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 7
+int g1[N][N] = {{0, 1, 1, 0, 1, 0, 1},
+                {1, 0, 0, 0, 0, 0, 0},
+                {1, 0, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 1, 1, 0},
+                {1, 0, 0, 1, 0, 1, 0},
+                {0, 0, 0, 1, 1, 0, 1},
+                {1, 0, 0, 0, 0, 1, 0}};
+int g2[N][N] = {{0, 0, 1, 1, 0},
+                {0, 0, 0, 0, 1},
+                {1, 0, 0, 1, 0},
+                {1, 0, 1, 0, 0},
+                {0, 1, 0, 0, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 7);
+    printf(&quot;Graph-2 is &quot;); check(g2, 5);
     return 0;
 }
 
@@ -1881,27 +1964,23 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 7
 int main() {
-    int n, i, k;
-    float p[20], w[20], r[20], x[20] = {0};
-    float cap, profit = 0;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;w[i]);
-    for (i = 0; i &lt; n; i++) r[i] = p[i] / w[i];
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%f&quot;, &amp;cap);
+    float p[N] = {5, 10, 15, 7, 8, 9, 4};
+    float w[N] = {1, 3, 5, 4, 1, 3, 2};
+    float r[N], x[N] = {0}, cap = 15, profit = 0;
+    int i, k;
+    for (i = 0; i &lt; N; i++) r[i] = p[i] / w[i];
     while (cap &gt; 0) {
         k = -1;          /* best p/w not taken yet */
-        for (i = 0; i &lt; n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!x[i] &amp;&amp; (k &lt; 0 || r[i] &gt; r[k])) k = i;
         if (k &lt; 0) break;
         x[k] = w[k] &lt;= cap ? 1 : cap / w[k];
         profit += x[k] * p[k];
         cap = x[k] &lt; 1 ? 0 : cap - w[k];
     }
-    for (i = 0; i &lt; n; i++)
+    for (i = 0; i &lt; N; i++)
         printf(&quot;x%d = %.2f\n&quot;, i + 1, x[i]);
     printf(&quot;Maximum profit = %.2f\n&quot;, profit);
     return 0;
@@ -1916,35 +1995,38 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], x[20], n;
-int safe(int v, int pos) {
+#define N 6
+int a[N][N] = {{0, 1, 1, 1, 0, 0},
+               {1, 0, 1, 0, 1, 0},
+               {1, 1, 0, 1, 1, 1},
+               {1, 0, 1, 0, 0, 1},
+               {0, 1, 1, 0, 0, 1},
+               {0, 0, 1, 1, 1, 0}};
+int x[N];
+int safe(int v, int k) {
     int i;
-    if (!a[x[pos - 1]][v]) return 0;
-    for (i = 1; i &lt; pos; i++)
+    if (!a[x[k - 1]][v]) return 0;
+    for (i = 0; i &lt; k; i++)
         if (x[i] == v) return 0;
     return 1;
 }
-int ham(int pos) {
+int ham(int k) {
     int v;
-    if (pos &gt; n) return a[x[n]][x[1]];
-    for (v = 2; v &lt;= n; v++)
-        if (safe(v, pos)) {
-            x[pos] = v;
-            if (ham(pos + 1)) return 1;
+    if (k == N) return a[x[N - 1]][x[0]];
+    for (v = 1; v &lt; N; v++)
+        if (safe(v, k)) {
+            x[k] = v;
+            if (ham(k + 1)) return 1;
         }
     return 0;
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    x[1] = 1;
-    if (ham(2)) {
+    int i;
+    if (ham(1)) {
         printf(&quot;Hamiltonian cycle: &quot;);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
-        printf(&quot;%d\n&quot;, x[1]);
+        for (i = 0; i &lt; N; i++)
+            printf(&quot;%d &quot;, x[i] + 1);
+        printf(&quot;%d\n&quot;, x[0] + 1);
     } else printf(&quot;No Hamiltonian cycle\n&quot;);
     return 0;
 }
@@ -1956,26 +2038,25 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 4
+#define M 10
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {10, 40, 30, 50};
+    int w[N] = {5, 4, 6, 3};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }
 
@@ -1995,6 +2076,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -2008,15 +2090,14 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 101 + 100;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 101 + 100;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -2028,31 +2109,32 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 6
 #define INF 999
+int c[N][N] = {{  0,   6,   2,   7, INF, INF},
+               {INF,   0, INF,   5, INF, INF},
+               {INF, INF,   0,   1, INF,   8},
+               {INF, INF, INF,   0, INF,   4},
+               {  3,   4, INF, INF,   0, INF},
+               {INF, INF, INF, INF, INF,   0}};
 int main() {
-    int c[20][20], d[20], v[20] = {0}, n, s, i, j, u;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    printf(&quot;Enter source: &quot;); scanf(&quot;%d&quot;, &amp;s);
-    for (i = 1; i &lt;= n; i++) d[i] = c[s][i];
+    int d[N], v[N] = {0}, s = 4, i, j, u;   /* s = 5 */
+    for (i = 0; i &lt; N; i++) d[i] = c[s][i];
     v[s] = 1;
-    for (j = 1; j &lt; n; j++) {
-        u = 0;           /* nearest unvisited vertex */
-        for (i = 1; i &lt;= n; i++)
-            if (!v[i] &amp;&amp; (!u || d[i] &lt; d[u])) u = i;
+    for (j = 1; j &lt; N; j++) {
+        u = -1;          /* nearest unvisited vertex */
+        for (i = 0; i &lt; N; i++)
+            if (!v[i] &amp;&amp; (u &lt; 0 || d[i] &lt; d[u])) u = i;
         v[u] = 1;
-        for (i = 1; i &lt;= n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!v[i] &amp;&amp; d[u] + c[u][i] &lt; d[i])
                 d[i] = d[u] + c[u][i];
     }
-    for (i = 1; i &lt;= n; i++)
-        if (d[i] == INF) printf(&quot;To %d: no path\n&quot;, i);
-        else printf(&quot;To %d: %d\n&quot;, i, d[i]);
+    for (i = 0; i &lt; N; i++) {
+        printf(&quot;To %d: &quot;, i + 1);
+        if (d[i] == INF) printf(&quot;no path\n&quot;);
+        else printf(&quot;%d\n&quot;, d[i]);
+    }
     return 0;
 }
 
@@ -2071,6 +2153,7 @@ int main() {
 
 #include &lt;stdio.h&gt;
 #include &lt;time.h&gt;
+#define N 7
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -2086,15 +2169,13 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter %d numbers: &quot;, n);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%d&quot;, &amp;a[i]);
+    int a[N] = {47, 21, 90, 64, 86, 32, 55};
+    int i, r; double t;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -2106,31 +2187,31 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int c[N][N] = {{  0,   3,   8, INF,   4},
+               {INF,   0, INF,   1,   7},
+               {INF,   4,   0, INF, INF},
+               {  2, INF,   5,   0, INF},
+               {INF, INF, INF,   6,   0}};
 int main() {
-    int c[20][20], d[20], v[20] = {0}, n, s, i, j, u;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    printf(&quot;Enter source: &quot;); scanf(&quot;%d&quot;, &amp;s);
-    for (i = 1; i &lt;= n; i++) d[i] = c[s][i];
+    int d[N], v[N] = {0}, s = 0, i, j, u;   /* s = 1 */
+    for (i = 0; i &lt; N; i++) d[i] = c[s][i];
     v[s] = 1;
-    for (j = 1; j &lt; n; j++) {
-        u = 0;           /* nearest unvisited vertex */
-        for (i = 1; i &lt;= n; i++)
-            if (!v[i] &amp;&amp; (!u || d[i] &lt; d[u])) u = i;
+    for (j = 1; j &lt; N; j++) {
+        u = -1;          /* nearest unvisited vertex */
+        for (i = 0; i &lt; N; i++)
+            if (!v[i] &amp;&amp; (u &lt; 0 || d[i] &lt; d[u])) u = i;
         v[u] = 1;
-        for (i = 1; i &lt;= n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!v[i] &amp;&amp; d[u] + c[u][i] &lt; d[i])
                 d[i] = d[u] + c[u][i];
     }
-    for (i = 1; i &lt;= n; i++)
-        if (d[i] == INF) printf(&quot;To %d: no path\n&quot;, i);
-        else printf(&quot;To %d: %d\n&quot;, i, d[i]);
+    for (i = 0; i &lt; N; i++) {
+        printf(&quot;To %d: &quot;, i + 1);
+        if (d[i] == INF) printf(&quot;no path\n&quot;);
+        else printf(&quot;%d\n&quot;, d[i]);
+    }
     return 0;
 }
 
@@ -2144,7 +2225,7 @@ int main() {
 
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 5, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -2167,7 +2248,6 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
@@ -2180,31 +2260,31 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int c[N][N] = {{  0,   2, INF,   1, INF},
+               {INF,   0,   1, INF,   9},
+               {  4, INF,   0, INF,   3},
+               {INF,   3, INF,   0, INF},
+               {INF, INF, INF, INF,   0}};
 int main() {
-    int c[20][20], d[20], v[20] = {0}, n, s, i, j, u;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    printf(&quot;Enter source: &quot;); scanf(&quot;%d&quot;, &amp;s);
-    for (i = 1; i &lt;= n; i++) d[i] = c[s][i];
+    int d[N], v[N] = {0}, s = 0, i, j, u;   /* s = 0 */
+    for (i = 0; i &lt; N; i++) d[i] = c[s][i];
     v[s] = 1;
-    for (j = 1; j &lt; n; j++) {
-        u = 0;           /* nearest unvisited vertex */
-        for (i = 1; i &lt;= n; i++)
-            if (!v[i] &amp;&amp; (!u || d[i] &lt; d[u])) u = i;
+    for (j = 1; j &lt; N; j++) {
+        u = -1;          /* nearest unvisited vertex */
+        for (i = 0; i &lt; N; i++)
+            if (!v[i] &amp;&amp; (u &lt; 0 || d[i] &lt; d[u])) u = i;
         v[u] = 1;
-        for (i = 1; i &lt;= n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!v[i] &amp;&amp; d[u] + c[u][i] &lt; d[i])
                 d[i] = d[u] + c[u][i];
     }
-    for (i = 1; i &lt;= n; i++)
-        if (d[i] == INF) printf(&quot;To %d: no path\n&quot;, i);
-        else printf(&quot;To %d: %d\n&quot;, i, d[i]);
+    for (i = 0; i &lt; N; i++) {
+        printf(&quot;To %d: &quot;, i);
+        if (d[i] == INF) printf(&quot;no path\n&quot;);
+        else printf(&quot;%d\n&quot;, d[i]);
+    }
     return 0;
 }
 
@@ -2218,27 +2298,23 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
 int main() {
-    int n, i, k;
-    float p[20], w[20], r[20], x[20] = {0};
-    float cap, profit = 0;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 0; i &lt; n; i++) scanf(&quot;%f&quot;, &amp;w[i]);
-    for (i = 0; i &lt; n; i++) r[i] = p[i] / w[i];
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%f&quot;, &amp;cap);
+    float p[N] = {20, 30, 35, 12, 3};
+    float w[N] = {2, 5, 7, 3, 1};
+    float r[N], x[N] = {0}, cap = 9, profit = 0;
+    int i, k;
+    for (i = 0; i &lt; N; i++) r[i] = p[i] / w[i];
     while (cap &gt; 0) {
         k = -1;          /* best p/w not taken yet */
-        for (i = 0; i &lt; n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!x[i] &amp;&amp; (k &lt; 0 || r[i] &gt; r[k])) k = i;
         if (k &lt; 0) break;
         x[k] = w[k] &lt;= cap ? 1 : cap / w[k];
         profit += x[k] * p[k];
         cap = x[k] &lt; 1 ? 0 : cap - w[k];
     }
-    for (i = 0; i &lt; n; i++)
+    for (i = 0; i &lt; N; i++)
         printf(&quot;x%d = %.2f\n&quot;, i + 1, x[i]);
     printf(&quot;Maximum profit = %.2f\n&quot;, profit);
     return 0;
@@ -2251,24 +2327,20 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 3
 #define INF 999
+int d[N][N] = {{0, 3, 2},
+               {2, 0, 3},
+               {3, 2, 0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
@@ -2285,23 +2357,37 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 6
+int g1[N][N] = {{0, 0, 1, 0, 0, 0},
+                {0, 0, 1, 0, 0, 0},
+                {0, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 1, 0}};
+int g2[N][N] = {{0, 0, 1, 0, 0, 0},
+                {0, 0, 1, 0, 0, 0},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 1, 1},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 1, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 6);
+    printf(&quot;Graph-2 is &quot;); check(g2, 6);
     return 0;
 }
 
@@ -2312,31 +2398,30 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 4
 #define INF 999
+int c[N][N] = {{  0,   3, INF,   3},
+               {INF,   0, INF,   5},
+               {INF, INF,   0,   1},
+               {  9, INF, INF,   0}};
 int main() {
-    int c[20][20], d[20], v[20] = {0}, n, s, i, j, u;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    printf(&quot;Enter source: &quot;); scanf(&quot;%d&quot;, &amp;s);
-    for (i = 1; i &lt;= n; i++) d[i] = c[s][i];
+    int d[N], v[N] = {0}, s = 0, i, j, u;   /* s = A */
+    for (i = 0; i &lt; N; i++) d[i] = c[s][i];
     v[s] = 1;
-    for (j = 1; j &lt; n; j++) {
-        u = 0;           /* nearest unvisited vertex */
-        for (i = 1; i &lt;= n; i++)
-            if (!v[i] &amp;&amp; (!u || d[i] &lt; d[u])) u = i;
+    for (j = 1; j &lt; N; j++) {
+        u = -1;          /* nearest unvisited vertex */
+        for (i = 0; i &lt; N; i++)
+            if (!v[i] &amp;&amp; (u &lt; 0 || d[i] &lt; d[u])) u = i;
         v[u] = 1;
-        for (i = 1; i &lt;= n; i++)
+        for (i = 0; i &lt; N; i++)
             if (!v[i] &amp;&amp; d[u] + c[u][i] &lt; d[i])
                 d[i] = d[u] + c[u][i];
     }
-    for (i = 1; i &lt;= n; i++)
-        if (d[i] == INF) printf(&quot;To %d: no path\n&quot;, i);
-        else printf(&quot;To %d: %d\n&quot;, i, d[i]);
+    for (i = 0; i &lt; N; i++) {
+        printf(&quot;To %c: &quot;, &#x27;A&#x27; + i);
+        if (d[i] == INF) printf(&quot;no path\n&quot;);
+        else printf(&quot;%d\n&quot;, d[i]);
+    }
     return 0;
 }
 
@@ -2355,6 +2440,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -2368,15 +2454,14 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -2388,29 +2473,31 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 6
+#define INF 999
+int c[N][N] = {{INF,   6,   1,   5, INF, INF},
+               {  6, INF,   5, INF,   3, INF},
+               {  1,   5, INF,   5,   6,   4},
+               {  5, INF,   5, INF, INF,   2},
+               {INF,   3,   6, INF, INF,   6},
+               {INF, INF,   4,   2,   6, INF}};
 int main() {
-    int c[10][10], p[10] = {0}, n, i, j, a = 0, b = 0;
-    int u, v, min, ne = 1, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    while (ne &lt; n) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int p[N], i, j, a = 0, b = 0, u, v, min;
+    int ne = 1, cost = 0;
+    for (i = 0; i &lt; N; i++) p[i] = i;
+    while (ne &lt; N) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        for (u = a; p[u]; u = p[u]);  /* roots */
-        for (v = b; p[v]; v = p[v]);
+        for (u = a; p[u] != u; u = p[u]);  /* roots */
+        for (v = b; p[v] != v; v = p[v]);
         if (u != v) {
-            printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+            printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
             ne++; cost += min; p[v] = u;
         }
-        c[a][b] = c[b][a] = 999;
+        c[a][b] = c[b][a] = INF;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
@@ -2431,6 +2518,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -2446,15 +2534,14 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -2466,24 +2553,26 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,   8,   9,   7, INF, INF,   7},
+               {  8, INF, INF,   5, INF, INF, INF},
+               {  9, INF, INF,  15,   6, INF,   5},
+               {  7,   5,  15, INF,   8,   9, INF},
+               {INF, INF,   6,   8, INF,  11, INF},
+               {INF, INF, INF,   9,  11, INF, INF},
+               {  7, INF,   5, INF, INF, INF, INF}};
 int main() {
-    int c[10][10], v[10] = {0}, n, i, j, a = 0, b = 0;
-    int min, ne, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    v[1] = 1;
-    for (ne = 1; ne &lt; n; ne++) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; v[i] &amp;&amp; j &lt;= n; j++)
+    int v[N] = {0}, i, j, a = 0, b = 0, min, ne;
+    int cost = 0;
+    v[0] = 1;
+    for (ne = 1; ne &lt; N; ne++) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; v[i] &amp;&amp; j &lt; N; j++)
                 if (!v[j] &amp;&amp; c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+        printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
         cost += min; v[b] = 1;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
@@ -2500,7 +2589,7 @@ int main() {
 
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 6, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -2523,7 +2612,6 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
@@ -2536,29 +2624,32 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,  28, INF, INF, INF,  10, INF},
+               { 28, INF,  16, INF, INF, INF,  14},
+               {INF,  16, INF,  12, INF, INF, INF},
+               {INF, INF,  12, INF,  22, INF,  18},
+               {INF, INF, INF,  22, INF,  25,  24},
+               { 10, INF, INF, INF,  25, INF, INF},
+               {INF,  14, INF,  18,  24, INF, INF}};
 int main() {
-    int c[10][10], p[10] = {0}, n, i, j, a = 0, b = 0;
-    int u, v, min, ne = 1, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    while (ne &lt; n) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int p[N], i, j, a = 0, b = 0, u, v, min;
+    int ne = 1, cost = 0;
+    for (i = 0; i &lt; N; i++) p[i] = i;
+    while (ne &lt; N) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        for (u = a; p[u]; u = p[u]);  /* roots */
-        for (v = b; p[v]; v = p[v]);
+        for (u = a; p[u] != u; u = p[u]);  /* roots */
+        for (v = b; p[v] != v; v = p[v]);
         if (u != v) {
-            printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+            printf(&quot;%d-%d: %d\n&quot;, a, b, min);
             ne++; cost += min; p[v] = u;
         }
-        c[a][b] = c[b][a] = 999;
+        c[a][b] = c[b][a] = INF;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
@@ -2573,23 +2664,35 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 5
+int g1[N][N] = {{0, 1, 0, 1, 0},
+                {0, 0, 1, 0, 0},
+                {1, 0, 0, 0, 0},
+                {0, 0, 1, 0, 0},
+                {1, 0, 0, 1, 0}};
+int g2[N][N] = {{0, 0, 0, 0, 0},
+                {0, 0, 1, 0, 1},
+                {0, 1, 0, 1, 1},
+                {0, 0, 1, 0, 1},
+                {0, 1, 1, 1, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 5);
+    printf(&quot;Graph-2 is &quot;); check(g2, 5);
     return 0;
 }
 
@@ -2600,29 +2703,31 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 6
+#define INF 999
+int c[N][N] = {{INF,   2, INF,   1,   4, INF},
+               {  2, INF,   3,   3, INF,   7},
+               {INF,   3, INF,   5, INF,   8},
+               {  1,   3,   5, INF,   9, INF},
+               {  4, INF, INF,   9, INF, INF},
+               {INF,   7,   8, INF, INF, INF}};
 int main() {
-    int c[10][10], p[10] = {0}, n, i, j, a = 0, b = 0;
-    int u, v, min, ne = 1, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    while (ne &lt; n) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int p[N], i, j, a = 0, b = 0, u, v, min;
+    int ne = 1, cost = 0;
+    for (i = 0; i &lt; N; i++) p[i] = i;
+    while (ne &lt; N) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        for (u = a; p[u]; u = p[u]);  /* roots */
-        for (v = b; p[v]; v = p[v]);
+        for (u = a; p[u] != u; u = p[u]);  /* roots */
+        for (v = b; p[v] != v; v = p[v]);
         if (u != v) {
-            printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+            printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
             ne++; cost += min; p[v] = u;
         }
-        c[a][b] = c[b][a] = 999;
+        c[a][b] = c[b][a] = INF;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
@@ -2637,35 +2742,38 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], x[20], n;
-int safe(int v, int pos) {
+#define N 6
+int a[N][N] = {{0, 0, 0, 0, 0, 0},
+               {0, 0, 0, 0, 0, 0},
+               {0, 0, 0, 1, 0, 0},
+               {0, 1, 0, 0, 0, 0},
+               {1, 1, 0, 0, 0, 0},
+               {1, 0, 1, 0, 0, 0}};
+int x[N];
+int safe(int v, int k) {
     int i;
-    if (!a[x[pos - 1]][v]) return 0;
-    for (i = 1; i &lt; pos; i++)
+    if (!a[x[k - 1]][v]) return 0;
+    for (i = 0; i &lt; k; i++)
         if (x[i] == v) return 0;
     return 1;
 }
-int ham(int pos) {
+int ham(int k) {
     int v;
-    if (pos &gt; n) return a[x[n]][x[1]];
-    for (v = 2; v &lt;= n; v++)
-        if (safe(v, pos)) {
-            x[pos] = v;
-            if (ham(pos + 1)) return 1;
+    if (k == N) return a[x[N - 1]][x[0]];
+    for (v = 1; v &lt; N; v++)
+        if (safe(v, k)) {
+            x[k] = v;
+            if (ham(k + 1)) return 1;
         }
     return 0;
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    x[1] = 1;
-    if (ham(2)) {
+    int i;
+    if (ham(1)) {
         printf(&quot;Hamiltonian cycle: &quot;);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
-        printf(&quot;%d\n&quot;, x[1]);
+        for (i = 0; i &lt; N; i++)
+            printf(&quot;%d &quot;, x[i]);
+        printf(&quot;%d\n&quot;, x[0]);
     } else printf(&quot;No Hamiltonian cycle\n&quot;);
     return 0;
 }
@@ -2677,29 +2785,32 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,   2, INF, INF,   4,   5,   6},
+               {  2, INF,   5,   3, INF, INF,   6},
+               {INF,   5, INF,   4, INF, INF, INF},
+               {INF,   3,   4, INF,   6, INF,   6},
+               {  4, INF, INF,   6, INF,   3,   5},
+               {  5, INF, INF, INF,   3, INF, INF},
+               {  6,   6, INF,   6,   5, INF, INF}};
 int main() {
-    int c[10][10], p[10] = {0}, n, i, j, a = 0, b = 0;
-    int u, v, min, ne = 1, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    while (ne &lt; n) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int p[N], i, j, a = 0, b = 0, u, v, min;
+    int ne = 1, cost = 0;
+    for (i = 0; i &lt; N; i++) p[i] = i;
+    while (ne &lt; N) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        for (u = a; p[u]; u = p[u]);  /* roots */
-        for (v = b; p[v]; v = p[v]);
+        for (u = a; p[u] != u; u = p[u]);  /* roots */
+        for (v = b; p[v] != v; v = p[v]);
         if (u != v) {
-            printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+            printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
             ne++; cost += min; p[v] = u;
         }
-        c[a][b] = c[b][a] = 999;
+        c[a][b] = c[b][a] = INF;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
     return 0;
@@ -2720,6 +2831,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -2733,15 +2845,14 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -2753,24 +2864,25 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 6
+#define INF 999
+int c[N][N] = {{INF,  16, INF, INF,  19,  21},
+               { 16, INF,   6,   5, INF,  11},
+               {INF,   6, INF,  10, INF, INF},
+               {INF,   5,  10, INF,  18,  14},
+               { 19, INF, INF,  18, INF,  33},
+               { 21,  11, INF,  14,  33, INF}};
 int main() {
-    int c[10][10], v[10] = {0}, n, i, j, a = 0, b = 0;
-    int min, ne, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    v[1] = 1;
-    for (ne = 1; ne &lt; n; ne++) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; v[i] &amp;&amp; j &lt;= n; j++)
+    int v[N] = {0}, i, j, a = 0, b = 0, min, ne;
+    int cost = 0;
+    v[0] = 1;
+    for (ne = 1; ne &lt; N; ne++) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; v[i] &amp;&amp; j &lt; N; j++)
                 if (!v[j] &amp;&amp; c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+        printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
         cost += min; v[b] = 1;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
@@ -2792,6 +2904,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -2807,15 +2920,14 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -2827,24 +2939,26 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,  28, INF, INF, INF,  10, INF},
+               { 28, INF,  16, INF, INF, INF,  14},
+               {INF,  16, INF,  12, INF, INF, INF},
+               {INF, INF,  12, INF,  22, INF,  18},
+               {INF, INF, INF,  22, INF,  25,  24},
+               { 10, INF, INF, INF,  25, INF, INF},
+               {INF,  14, INF,  18,  24, INF, INF}};
 int main() {
-    int c[10][10], v[10] = {0}, n, i, j, a = 0, b = 0;
-    int min, ne, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    v[1] = 1;
-    for (ne = 1; ne &lt; n; ne++) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; v[i] &amp;&amp; j &lt;= n; j++)
+    int v[N] = {0}, i, j, a = 0, b = 0, min, ne;
+    int cost = 0;
+    v[0] = 1;
+    for (ne = 1; ne &lt; N; ne++) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; v[i] &amp;&amp; j &lt; N; j++)
                 if (!v[j] &amp;&amp; c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+        printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
         cost += min; v[b] = 1;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
@@ -2861,7 +2975,7 @@ int main() {
 
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 7, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -2884,7 +2998,6 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
@@ -2896,18 +3009,24 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], x[20], n, m, count = 0;
+#define N 5
+int a[N][N] = {{0, 0, 1, 0, 1},
+               {0, 0, 1, 1, 1},
+               {1, 1, 0, 1, 0},
+               {0, 1, 1, 0, 1},
+               {1, 1, 0, 1, 0}};
+int x[N], m = 3, count = 0;
 int safe(int k, int c) {
     int i;
-    for (i = 1; i &lt;= n; i++)
+    for (i = 0; i &lt; N; i++)
         if (a[k][i] &amp;&amp; x[i] == c) return 0;
     return 1;
 }
 void colour(int k) {
     int c, i;
-    if (k &gt; n) {
+    if (k == N) {
         printf(&quot;Solution %d: &quot;, ++count);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
+        for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, x[i]);
         printf(&quot;\n&quot;);
         return;
     }
@@ -2917,13 +3036,7 @@ void colour(int k) {
         }
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    printf(&quot;Enter colours: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    colour(1);
+    colour(0);
     if (!count) printf(&quot;No solution for m = %d\n&quot;, m);
     return 0;
 }
@@ -2937,23 +3050,39 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 7
+int g1[N][N] = {{0, 1, 0, 1, 0, 0, 0},
+                {1, 0, 1, 0, 0, 0, 0},
+                {0, 1, 0, 0, 0, 0, 0},
+                {1, 0, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 0, 1, 1},
+                {0, 0, 0, 0, 1, 0, 1},
+                {0, 0, 0, 0, 1, 1, 0}};
+int g2[N][N] = {{0, 1, 0, 1, 0, 0, 0},
+                {1, 0, 1, 0, 0, 0, 0},
+                {0, 1, 0, 0, 0, 0, 0},
+                {1, 0, 0, 0, 1, 1, 0},
+                {0, 0, 0, 1, 0, 1, 1},
+                {0, 0, 0, 1, 1, 0, 1},
+                {0, 0, 0, 0, 1, 1, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 7);
+    printf(&quot;Graph-2 is &quot;); check(g2, 7);
     return 0;
 }
 
@@ -2963,35 +3092,38 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], x[20], n;
-int safe(int v, int pos) {
+#define N 6
+int a[N][N] = {{0, 1, 0, 1, 1, 0},
+               {1, 0, 0, 1, 1, 0},
+               {0, 0, 0, 0, 1, 1},
+               {1, 1, 0, 0, 1, 0},
+               {1, 1, 1, 1, 0, 1},
+               {0, 0, 1, 0, 1, 0}};
+int x[N];
+int safe(int v, int k) {
     int i;
-    if (!a[x[pos - 1]][v]) return 0;
-    for (i = 1; i &lt; pos; i++)
+    if (!a[x[k - 1]][v]) return 0;
+    for (i = 0; i &lt; k; i++)
         if (x[i] == v) return 0;
     return 1;
 }
-int ham(int pos) {
+int ham(int k) {
     int v;
-    if (pos &gt; n) return a[x[n]][x[1]];
-    for (v = 2; v &lt;= n; v++)
-        if (safe(v, pos)) {
-            x[pos] = v;
-            if (ham(pos + 1)) return 1;
+    if (k == N) return a[x[N - 1]][x[0]];
+    for (v = 1; v &lt; N; v++)
+        if (safe(v, k)) {
+            x[k] = v;
+            if (ham(k + 1)) return 1;
         }
     return 0;
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    x[1] = 1;
-    if (ham(2)) {
+    int i;
+    if (ham(1)) {
         printf(&quot;Hamiltonian cycle: &quot;);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
-        printf(&quot;%d\n&quot;, x[1]);
+        for (i = 0; i &lt; N; i++)
+            printf(&quot;%d &quot;, x[i] + 1);
+        printf(&quot;%d\n&quot;, x[0] + 1);
     } else printf(&quot;No Hamiltonian cycle\n&quot;);
     return 0;
 }
@@ -3005,18 +3137,22 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int c[10][10], vis[10], path[10], best[10];
-int n, min = 99999;
+#define N 4
+int c[N][N] = {{0, 4, 7, 6},
+               {4, 0, 8, 2},
+               {7, 8, 0, 5},
+               {6, 2, 5, 0}};
+int vis[N], path[N], best[N], min = 99999;
 void tsp(int city, int count, int cost) {
     int i;
-    if (count == n) {
+    if (count == N) {
         if (cost + c[city][0] &lt; min) {
             min = cost + c[city][0];
-            for (i = 0; i &lt; n; i++) best[i] = path[i];
+            for (i = 0; i &lt; N; i++) best[i] = path[i];
         }
         return;
     }
-    for (i = 1; i &lt; n; i++)
+    for (i = 1; i &lt; N; i++)
         if (!vis[i]) {
             vis[i] = 1; path[count] = i;
             tsp(i, count + 1, cost + c[city][i]);
@@ -3024,16 +3160,12 @@ void tsp(int city, int count, int cost) {
         }
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter cities: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix:\n&quot;);
-    for (i = 0; i &lt; n; i++)
-        for (j = 0; j &lt; n; j++) scanf(&quot;%d&quot;, &amp;c[i][j]);
+    int i;
     vis[0] = 1; tsp(0, 1, 0);
     printf(&quot;Tour: &quot;);
-    for (i = 0; i &lt; n; i++)
-        printf(&quot;%d -&gt; &quot;, best[i] + 1);
-    printf(&quot;1\nMinimum cost = %d\n&quot;, min);
+    for (i = 0; i &lt; N; i++)
+        printf(&quot;%c -&gt; &quot;, &#x27;A&#x27; + best[i]);
+    printf(&quot;%c\nMinimum cost = %d\n&quot;, &#x27;A&#x27; + 0, min);
     return 0;
 }
 
@@ -3044,24 +3176,26 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 7
+#define INF 999
+int c[N][N] = {{INF,   3,   6, INF, INF, INF, INF},
+               {  3, INF,   2,   4, INF, INF, INF},
+               {  6,   2, INF,   1,   4,   2, INF},
+               {INF,   4,   1, INF,   2, INF,   4},
+               {INF, INF,   4,   2, INF,   2,   1},
+               {INF, INF,   2, INF,   2, INF,   1},
+               {INF, INF, INF,   4,   1,   1, INF}};
 int main() {
-    int c[10][10], v[10] = {0}, n, i, j, a = 0, b = 0;
-    int min, ne, cost = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (c[i][j] == 0) c[i][j] = 999;
-        }
-    v[1] = 1;
-    for (ne = 1; ne &lt; n; ne++) {
-        for (i = 1, min = 999; i &lt;= n; i++)
-            for (j = 1; v[i] &amp;&amp; j &lt;= n; j++)
+    int v[N] = {0}, i, j, a = 0, b = 0, min, ne;
+    int cost = 0;
+    v[0] = 1;
+    for (ne = 1; ne &lt; N; ne++) {
+        for (i = 0, min = INF; i &lt; N; i++)
+            for (j = 0; v[i] &amp;&amp; j &lt; N; j++)
                 if (!v[j] &amp;&amp; c[i][j] &lt; min) {
                     min = c[i][j]; a = i; b = j;
                 }
-        printf(&quot;Edge %d-%d: %d\n&quot;, a, b, min);
+        printf(&quot;%d-%d: %d\n&quot;, a + 1, b + 1, min);
         cost += min; v[b] = 1;
     }
     printf(&quot;Minimum cost = %d\n&quot;, cost);
@@ -3084,6 +3218,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 8
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -3097,15 +3232,14 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 500 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 500 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -3116,24 +3250,22 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int d[N][N] = {{  0, INF,  12, INF,  60},
+               { 10,   0, INF, INF, INF},
+               {INF,  20,   0, INF,  32},
+               {  7, INF, INF,   0, INF},
+               {INF, INF, INF, INF,   0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
@@ -3157,6 +3289,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -3172,15 +3305,14 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 200 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 200 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -3191,24 +3323,22 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int d[N][N] = {{  0,  15,   2,  28,   2},
+               { 15,   0,  12,  13,   3},
+               {  2,  12,   0,   9, INF},
+               { 28,  13,   9,   0, INF},
+               {  2,   3, INF, INF,   0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
@@ -3226,7 +3356,7 @@ int main() {
 
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 8, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -3249,7 +3379,6 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
@@ -3261,24 +3390,22 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int d[N][N] = {{  0,   8,   4, INF,  11},
+               {  8,   0,   5, INF, INF},
+               {  4,   5,   0,   7,   6},
+               {INF, INF,   7,   0,   7},
+               { 11, INF,   6,   7,   0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
@@ -3295,23 +3422,37 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 6
+int g1[N][N] = {{0, 1, 1, 1, 0, 0},
+                {1, 0, 1, 0, 1, 0},
+                {1, 1, 0, 1, 1, 1},
+                {1, 0, 1, 0, 0, 1},
+                {0, 1, 1, 0, 0, 1},
+                {0, 0, 1, 1, 1, 0}};
+int g2[N][N] = {{0, 1, 1, 1, 0, 0},
+                {1, 0, 1, 0, 0, 0},
+                {1, 1, 0, 1, 0, 0},
+                {1, 0, 1, 0, 0, 0},
+                {0, 0, 0, 0, 0, 1},
+                {0, 0, 0, 0, 1, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 6);
+    printf(&quot;Graph-2 is &quot;); check(g2, 6);
     return 0;
 }
 
@@ -3322,13 +3463,19 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
-int c[10][10], dp[1 &lt;&lt; 10][10], n;
+int c[N][N] = {{  0,   2, INF, INF,   5},
+               {  2,   0,   4, INF,   2},
+               {INF,   4,   0,   2,   5},
+               {INF, INF,   2,   0,   5},
+               {  5,   2,   5,   5,   0}};
+int dp[1 &lt;&lt; N][N];
 int tsp(int mask, int pos) {
     int city, val, ans = INF;
-    if (mask == (1 &lt;&lt; n) - 1) return c[pos][0];
+    if (mask == (1 &lt;&lt; N) - 1) return c[pos][0];
     if (dp[mask][pos] != -1) return dp[mask][pos];
-    for (city = 0; city &lt; n; city++)
+    for (city = 0; city &lt; N; city++)
         if (!(mask &amp; (1 &lt;&lt; city))) {
             val = c[pos][city] +
                   tsp(mask | (1 &lt;&lt; city), city);
@@ -3338,15 +3485,8 @@ int tsp(int mask, int pos) {
 }
 int main() {
     int i, j;
-    printf(&quot;Enter cities: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 0; i &lt; n; i++)
-        for (j = 0; j &lt; n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    for (i = 0; i &lt; (1 &lt;&lt; n); i++)
-        for (j = 0; j &lt; n; j++) dp[i][j] = -1;
+    for (i = 0; i &lt; (1 &lt;&lt; N); i++)
+        for (j = 0; j &lt; N; j++) dp[i][j] = -1;
     printf(&quot;Minimum cost = %d\n&quot;, tsp(1, 0));
     return 0;
 }
@@ -3360,35 +3500,39 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], x[20], n;
-int safe(int v, int pos) {
+#define N 7
+int a[N][N] = {{0, 1, 0, 0, 0, 0, 0},
+               {0, 0, 1, 1, 0, 1, 0},
+               {0, 0, 0, 1, 0, 0, 0},
+               {0, 0, 0, 0, 1, 0, 0},
+               {0, 0, 0, 0, 0, 0, 0},
+               {0, 0, 0, 1, 0, 0, 0},
+               {0, 0, 0, 0, 0, 1, 0}};
+int x[N];
+int safe(int v, int k) {
     int i;
-    if (!a[x[pos - 1]][v]) return 0;
-    for (i = 1; i &lt; pos; i++)
+    if (!a[x[k - 1]][v]) return 0;
+    for (i = 0; i &lt; k; i++)
         if (x[i] == v) return 0;
     return 1;
 }
-int ham(int pos) {
+int ham(int k) {
     int v;
-    if (pos &gt; n) return a[x[n]][x[1]];
-    for (v = 2; v &lt;= n; v++)
-        if (safe(v, pos)) {
-            x[pos] = v;
-            if (ham(pos + 1)) return 1;
+    if (k == N) return a[x[N - 1]][x[0]];
+    for (v = 1; v &lt; N; v++)
+        if (safe(v, k)) {
+            x[k] = v;
+            if (ham(k + 1)) return 1;
         }
     return 0;
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    x[1] = 1;
-    if (ham(2)) {
+    int i;
+    if (ham(1)) {
         printf(&quot;Hamiltonian cycle: &quot;);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
-        printf(&quot;%d\n&quot;, x[1]);
+        for (i = 0; i &lt; N; i++)
+            printf(&quot;%d &quot;, x[i] + 1);
+        printf(&quot;%d\n&quot;, x[0] + 1);
     } else printf(&quot;No Hamiltonian cycle\n&quot;);
     return 0;
 }
@@ -3399,24 +3543,22 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
 #define INF 999
+int d[N][N] = {{  0,   8,   4, INF,  11},
+               {  8,   0,   5, INF, INF},
+               {  4,   5,   0,   7,   6},
+               {INF, INF,   7,   0,   7},
+               { 11, INF,   6,   7,   0}};
 int main() {
-    int d[20][20], n, i, j, k;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) {
-            scanf(&quot;%d&quot;, &amp;d[i][j]);
-            if (i != j &amp;&amp; d[i][j] == 0) d[i][j] = INF;
-        }
-    for (k = 1; k &lt;= n; k++)
-        for (i = 1; i &lt;= n; i++)
-            for (j = 1; j &lt;= n; j++)
+    int i, j, k;
+    for (k = 0; k &lt; N; k++)
+        for (i = 0; i &lt; N; i++)
+            for (j = 0; j &lt; N; j++)
                 if (d[i][k] + d[k][j] &lt; d[i][j])
                     d[i][j] = d[i][k] + d[k][j];
-    printf(&quot;Shortest distance matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++) {
-        for (j = 1; j &lt;= n; j++)
+    for (i = 0; i &lt; N; i++) {
+        for (j = 0; j &lt; N; j++)
             if (d[i][j] == INF) printf(&quot;  INF&quot;);
             else printf(&quot;%5d&quot;, d[i][j]);
         printf(&quot;\n&quot;);
@@ -3439,6 +3581,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 9
 void quickSort(int a[], int lo, int hi) {
     int key, t, i = lo + 1, j = hi;
     if (lo &gt;= hi) return;
@@ -3452,15 +3595,14 @@ void quickSort(int a[], int lo, int hi) {
     quickSort(a, lo, j - 1); quickSort(a, j + 1, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) quickSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -3472,26 +3614,25 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 4
+#define M 40
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {60, 100, 120, 50};
+    int w[N] = {10, 20, 30, 40};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }
 
@@ -3510,6 +3651,7 @@ int main() {
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;time.h&gt;
+#define N 10   /* change N to repeat for other n */
 void merge(int a[], int lo, int mid, int hi) {
     int t[100], i = lo, j = mid + 1, k = 0;
     while (i &lt;= mid &amp;&amp; j &lt;= hi)
@@ -3525,15 +3667,14 @@ void mergeSort(int a[], int lo, int hi) {
     merge(a, lo, mid, hi);
 }
 int main() {
-    int a[100], n, i, r; double t;
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
+    int a[N], i, r; double t;
     srand(time(NULL));
-    for (i = 0; i &lt; n; i++) a[i] = rand() % 1000 + 1;
+    for (i = 0; i &lt; N; i++) a[i] = rand() % 1000 + 1;
     t = clock();
-    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, n - 1);
+    for (r = 0; r &lt; 10000; r++) mergeSort(a, 0, N - 1);
     t = (clock() - t) / CLOCKS_PER_SEC / 10000;
     printf(&quot;Sorted: &quot;);
-    for (i = 0; i &lt; n; i++) printf(&quot;%d &quot;, a[i]);
+    for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, a[i]);
     printf(&quot;\nTime = %e sec\n&quot;, t);
     return 0;
 }
@@ -3545,26 +3686,25 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 4
+#define M 8
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {1, 2, 5, 6};
+    int w[N] = {2, 3, 4, 5};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }
 
@@ -3578,7 +3718,7 @@ int main() {
 
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int x[20], n, count = 0;
+int x[20], n = 6, count = 0;
 int place(int k, int i) {
     int j;
     for (j = 1; j &lt; k; j++)
@@ -3601,7 +3741,6 @@ void queen(int k) {
         }
 }
 int main() {
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
     queen(1);
     printf(&quot;Total solutions = %d\n&quot;, count);
     return 0;
@@ -3614,26 +3753,25 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 5
+#define M 60
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {30, 40, 45, 77, 90};
+    int w[N] = {5, 10, 15, 22, 25};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }
 
@@ -3646,13 +3784,18 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 4
 #define INF 999
-int c[10][10], dp[1 &lt;&lt; 10][10], n;
+int c[N][N] = {{ 0, 20, 42, 35},
+               {20,  0, 30, 34},
+               {42, 30,  0, 12},
+               {35, 34, 12,  0}};
+int dp[1 &lt;&lt; N][N];
 int tsp(int mask, int pos) {
     int city, val, ans = INF;
-    if (mask == (1 &lt;&lt; n) - 1) return c[pos][0];
+    if (mask == (1 &lt;&lt; N) - 1) return c[pos][0];
     if (dp[mask][pos] != -1) return dp[mask][pos];
-    for (city = 0; city &lt; n; city++)
+    for (city = 0; city &lt; N; city++)
         if (!(mask &amp; (1 &lt;&lt; city))) {
             val = c[pos][city] +
                   tsp(mask | (1 &lt;&lt; city), city);
@@ -3662,15 +3805,8 @@ int tsp(int mask, int pos) {
 }
 int main() {
     int i, j;
-    printf(&quot;Enter cities: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter cost matrix (0 = no edge):\n&quot;);
-    for (i = 0; i &lt; n; i++)
-        for (j = 0; j &lt; n; j++) {
-            scanf(&quot;%d&quot;, &amp;c[i][j]);
-            if (i != j &amp;&amp; c[i][j] == 0) c[i][j] = INF;
-        }
-    for (i = 0; i &lt; (1 &lt;&lt; n); i++)
-        for (j = 0; j &lt; n; j++) dp[i][j] = -1;
+    for (i = 0; i &lt; (1 &lt;&lt; N); i++)
+        for (j = 0; j &lt; N; j++) dp[i][j] = -1;
     printf(&quot;Minimum cost = %d\n&quot;, tsp(1, 0));
     return 0;
 }
@@ -3682,26 +3818,25 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
+#define N 4
+#define M 5
 int max(int a, int b) { return a &gt; b ? a : b; }
 int main() {
-    int n, m, i, j, p[10], w[10], v[10][100];
-    printf(&quot;Enter n: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter profits: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;p[i]);
-    printf(&quot;Enter weights: &quot;);
-    for (i = 1; i &lt;= n; i++) scanf(&quot;%d&quot;, &amp;w[i]);
-    printf(&quot;Enter capacity: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    for (i = 0; i &lt;= n; i++)
-        for (j = 0; j &lt;= m; j++)
+    int p[N] = {3, 4, 5, 6};
+    int w[N] = {2, 3, 4, 5};
+    int v[N + 1][M + 1], i, j;
+    for (i = 0; i &lt;= N; i++)
+        for (j = 0; j &lt;= M; j++)
             if (i == 0 || j == 0) v[i][j] = 0;
-            else if (w[i] &gt; j) v[i][j] = v[i-1][j];
+            else if (w[i-1] &gt; j) v[i][j] = v[i-1][j];
             else v[i][j] = max(v[i-1][j],
-                               p[i] + v[i-1][j-w[i]]);
-    printf(&quot;Maximum profit = %d\nItems: &quot;, v[n][m]);
-    for (i = n, j = m; i &gt; 0; i--)
+                    p[i-1] + v[i-1][j-w[i-1]]);
+    printf(&quot;Maximum profit = %d\nItems: &quot;, v[N][M]);
+    for (i = N, j = M; i &gt; 0; i--)
         if (v[i][j] != v[i-1][j]) {
-            printf(&quot;%d &quot;, i); j -= w[i];
+            printf(&quot;%d &quot;, i); j -= w[i-1];
         }
+    printf(&quot;\n&quot;);
     return 0;
 }
 
@@ -3714,23 +3849,37 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], vis[20], n;
-void dfs(int v) {
+#define N 8
+int g1[N][N] = {{0, 1, 1, 0, 0, 0, 0, 0},
+                {1, 0, 0, 1, 0, 0, 0, 0},
+                {1, 0, 0, 1, 0, 0, 0, 0},
+                {0, 1, 1, 0, 1, 0, 0, 0},
+                {0, 0, 0, 1, 0, 1, 0, 1},
+                {0, 0, 0, 0, 1, 0, 1, 0},
+                {0, 0, 0, 0, 0, 1, 0, 1},
+                {0, 0, 0, 0, 1, 0, 1, 0}};
+int g2[N][N] = {{0, 1, 1, 0},
+                {0, 0, 1, 0},
+                {1, 0, 0, 0},
+                {0, 0, 0, 0}};
+int vis[N];
+void dfs(int a[][N], int n, int v) {
     int i;
     vis[v] = 1;
-    for (i = 1; i &lt;= n; i++)
-        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i]) dfs(i);
+    for (i = 0; i &lt; n; i++)
+        if ((a[v][i] || a[i][v]) &amp;&amp; !vis[i])
+            dfs(a, n, i);
+}
+void check(int a[][N], int n) {
+    int i, count = 0;
+    for (i = 0; i &lt; n; i++) vis[i] = 0;
+    dfs(a, n, 0);
+    for (i = 0; i &lt; n; i++) count += vis[i];
+    puts(count == n ? &quot;connected&quot; : &quot;not connected&quot;);
 }
 int main() {
-    int i, j, count = 0;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    dfs(1);
-    for (i = 1; i &lt;= n; i++) count += vis[i];
-    if (count == n) printf(&quot;Graph is connected\n&quot;);
-    else printf(&quot;Graph is not connected\n&quot;);
+    printf(&quot;Graph-1 is &quot;); check(g1, 8);
+    printf(&quot;Graph-2 is &quot;); check(g2, 4);
     return 0;
 }
 
@@ -3740,18 +3889,25 @@ int main() {
 */
 
 #include &lt;stdio.h&gt;
-int a[20][20], x[20], n, m, count = 0;
+#define N 6
+int a[N][N] = {{0, 0, 0, 1, 0, 0},
+               {0, 0, 0, 1, 0, 0},
+               {0, 0, 0, 1, 0, 0},
+               {1, 1, 1, 0, 1, 0},
+               {0, 0, 0, 1, 0, 1},
+               {0, 0, 0, 0, 1, 0}};
+int x[N], m = 2, count = 0;
 int safe(int k, int c) {
     int i;
-    for (i = 1; i &lt;= n; i++)
+    for (i = 0; i &lt; N; i++)
         if (a[k][i] &amp;&amp; x[i] == c) return 0;
     return 1;
 }
 void colour(int k) {
     int c, i;
-    if (k &gt; n) {
+    if (k == N) {
         printf(&quot;Solution %d: &quot;, ++count);
-        for (i = 1; i &lt;= n; i++) printf(&quot;%d &quot;, x[i]);
+        for (i = 0; i &lt; N; i++) printf(&quot;%d &quot;, x[i]);
         printf(&quot;\n&quot;);
         return;
     }
@@ -3761,13 +3917,7 @@ void colour(int k) {
         }
 }
 int main() {
-    int i, j;
-    printf(&quot;Enter vertices: &quot;); scanf(&quot;%d&quot;, &amp;n);
-    printf(&quot;Enter adjacency matrix:\n&quot;);
-    for (i = 1; i &lt;= n; i++)
-        for (j = 1; j &lt;= n; j++) scanf(&quot;%d&quot;, &amp;a[i][j]);
-    printf(&quot;Enter colours: &quot;); scanf(&quot;%d&quot;, &amp;m);
-    colour(1);
+    colour(0);
     if (!count) printf(&quot;No solution for m = %d\n&quot;, m);
     return 0;
 }
